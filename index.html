@@ -165,7 +165,7 @@
       <div class="history" id="historyList"><div class="empty">まだ対戦履歴はありません。</div></div>
     </div>
   </section>
-  <footer class="footer">DRAW MONSTER ARENA　/　君の絵が、君だけの伝説になる。<br>Gemini APIを利用するにはインターネット接続と有効なAPIキーが必要です。</footer>
+  <footer class="footer">DRAW MONSTER ARENA　/　君の絵が、君だけの伝説になる。<br>Gemini APIを利用するにはインターネット接続と有効なAPIキーが必要です。<br><span id="storageState">SAVE：確認中…</span></footer>
 </div>
 
 <script>
@@ -212,26 +212,123 @@
     });
   }
 
-  function loadState() {
+  // Durable browser storage: IndexedDB first, localStorage fallback.
+  // GitHub Pages is HTTPS, but Safari private mode / storage restrictions can still block one backend.
+  const DB_NAME = 'drawMonsterArenaStore';
+  const DB_VERSION = 1;
+  let dbPromise = null;
+  function openSaveDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) { reject(new Error('IndexedDBが利用できません')); return; }
+      let request;
+      try { request = indexedDB.open(DB_NAME, DB_VERSION); }
+      catch (error) { reject(error); return; }
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains('items')) db.createObjectStore('items');
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => db.close();
+        resolve(db);
+      };
+      request.onerror = () => reject(request.error || new Error('IndexedDBを開けませんでした'));
+      request.onblocked = () => reject(new Error('別タブが保存領域を使用中です。ほかのゲームタブを閉じてください'));
+    });
+    return dbPromise;
+  }
+  async function idbGet(key) {
+    const db = await openSaveDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('items', 'readonly');
+      const req = tx.objectStore('items').get(key);
+      req.onsuccess = () => resolve(req.result ?? null);
+      req.onerror = () => reject(req.error || new Error('IndexedDB読み込み失敗'));
+    });
+  }
+  async function idbSet(key, value) {
+    const db = await openSaveDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('items', 'readwrite');
+      tx.objectStore('items').put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('IndexedDB保存失敗'));
+      tx.onabort = () => reject(tx.error || new Error('IndexedDB保存が中断されました'));
+    });
+  }
+  async function idbRemove(key) {
+    const db = await openSaveDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('items', 'readwrite');
+      tx.objectStore('items').delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error || new Error('IndexedDB削除失敗'));
+      tx.onabort = () => reject(tx.error || new Error('IndexedDB削除が中断されました'));
+    });
+  }
+  async function persistentGet(key) {
     try {
-      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      const value = await idbGet(key);
+      if (value !== null && value !== undefined) return value;
+    } catch (idbError) {
+      // Fall back to localStorage below.
+    }
+    try { return localStorage.getItem(key); }
+    catch (error) { throw new Error(`IndexedDB・Safari標準領域の両方を読み込めません：${error.message || error}`); }
+  }
+  async function persistentSet(key, value) {
+    try { await idbSet(key, value); return 'IndexedDB'; }
+    catch (idbError) {
+      try { localStorage.setItem(key, value); return 'Safari標準領域'; }
+      catch (localError) {
+        throw new Error(`IndexedDBとSafari標準領域の両方で保存できません。Safariの通常モード・Webサイトデータ・空き容量を確認してください。（${String(idbError.message || idbError).slice(0,90)} / ${String(localError.message || localError).slice(0,90)}）`);
+      }
+    }
+  }
+  async function persistentRemove(key) {
+    let idbError = null;
+    try { await idbRemove(key); } catch (error) { idbError = error; }
+    try { localStorage.removeItem(key); } catch (error) {
+      if (idbError) throw new Error(`保存データを削除できません：${error.message || error}`);
+    }
+  }
+  async function loadState() {
+    try {
+      const raw = await persistentGet(STORAGE_KEY);
+      const data = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
       if (data && typeof data === 'object') {
         records = { ...records, ...(data.records || {}) };
         if (!Array.isArray(records.history)) records.history = [];
         player = data.player || null;
       }
-    } catch (e) { console.warn('セーブデータを読み込めません', e); }
+    } catch (error) {
+      console.warn('セーブデータを読み込めません', error);
+      setStatus(`保存データを読み込めません：${error.message || error}`, true);
+    }
     try {
-      const storedKey = localStorage.getItem(KEY_STORAGE);
+      const storedKey = await persistentGet(KEY_STORAGE);
       $('saveKey').checked = true;
       if (storedKey) { $('apiKey').value = storedKey; setApiState('キー保存済み', true); }
-    } catch (e) { $('saveKey').checked = false; /* storage disabled */ }
+    } catch (error) {
+      $('saveKey').checked = true;
+      setApiState('保存領域エラー');
+      console.warn('APIキーを読み込めません', error);
+    }
     renderRecords();
     if (player) renderPlayer();
   }
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ records, player })); }
-    catch (e) { setStatus('保存領域がいっぱいのため、戦績を保存できません。', true); }
+  async function saveState() {
+    try {
+      const backend = await persistentSet(STORAGE_KEY, JSON.stringify({ records, player }));
+      const status = $('storageState');
+      if (status) status.textContent = `SAVE：${backend}`;
+    } catch (error) {
+      setStatus(`保存できませんでした：${error.message || error}`, true);
+      const status = $('storageState');
+      if (status) status.textContent = 'SAVE：失敗';
+      console.error('ゲームデータ保存失敗', error);
+    }
   }
   function setStatus(message, error=false) {
     $('drawStatus').textContent = message;
@@ -287,28 +384,24 @@
   $('brushSize').addEventListener('input', e => { brush = Number(e.target.value); $('brushValue').textContent = brush; });
   $('clearCanvas').addEventListener('click', () => { initCanvas(); hasDrawing = false; setStatus('キャンバスを消去したよ。新しいモンスターを描こう。'); });
 
-  $('saveKey').addEventListener('change', () => {
-    try {
-      if ($('saveKey').checked) {
-        if (getApiKey()) localStorage.setItem(KEY_STORAGE, getApiKey());
-        setApiState(getApiKey() ? 'キー保存済み' : '保存ON', !!getApiKey());
-      } else {
-        localStorage.removeItem(KEY_STORAGE);
-        setApiState('キー未保存');
-      }
-    } catch (e) { setStatus('このブラウザではキーを保存できません。', true); }
-  });
-  $('apiKey').addEventListener('input', () => {
+  async function saveApiKey() {
     try {
       if ($('saveKey').checked && getApiKey()) {
-        localStorage.setItem(KEY_STORAGE, getApiKey());
-        setApiState('キー保存済み', true);
-      } else if (!getApiKey()) {
-        localStorage.removeItem(KEY_STORAGE);
-        setApiState('キー未入力');
+        const backend = await persistentSet(KEY_STORAGE, getApiKey());
+        setApiState(`キー保存済み（${backend}）`, true);
+      } else if (!$('saveKey').checked || !getApiKey()) {
+        await persistentRemove(KEY_STORAGE);
+        setApiState($('saveKey').checked ? 'キー未入力' : 'キー未保存');
       }
-    } catch (e) { setStatus('APIキーを保存できません。このブラウザの保存設定を確認してね。', true); }
-  });
+    } catch (error) {
+      setApiState('キー保存失敗');
+      setStatus(`APIキーを保存できません：${error.message || error}`, true);
+    }
+  }
+  $('saveKey').addEventListener('change', saveApiKey);
+  // Save after the user finishes entering the key, rather than writing to storage on every keystroke.
+  $('apiKey').addEventListener('change', saveApiKey);
+  $('apiKey').addEventListener('blur', () => { if ($('saveKey').checked && getApiKey()) saveApiKey(); });
 
   const profileSchema = {
     type:'object',
@@ -327,47 +420,65 @@
   };
 
   function extractOutputText(response) {
-    if (typeof response.output_text === 'string' && response.output_text) return response.output_text;
-    const pieces = [];
-    for (const step of (response.steps || [])) {
-      if (step.type === 'model_output' && Array.isArray(step.content)) {
-        for (const item of step.content) if (item.type === 'text' && item.text) pieces.push(item.text);
-      }
-    }
-    return pieces.join('\n').trim();
+    const parts = response?.candidates?.[0]?.content?.parts || [];
+    return parts.filter(part => typeof part.text === 'string').map(part => part.text).join('\n').trim();
   }
   async function callGemini(input, schema) {
     const key = getApiKey();
     if (!key) throw new Error('Gemini APIキーを入力してね。');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 90000);
+    const parts = (Array.isArray(input) ? input : [{ type: 'text', text: String(input ?? '') }]).map(item => {
+      if (item?.type === 'image') {
+        return { inlineData: { mimeType: item.mime_type || 'image/png', data: item.data } };
+      }
+      return { text: String(item?.text ?? '') };
+    });
+    const model = getModel();
+    const body = {
+      contents: [{ role: 'user', parts }],
+      generationConfig: {
+        temperature: 1,
+        responseMimeType: 'application/json',
+        responseSchema: schema,
+        maxOutputTokens: 1800
+      }
+    };
     let response;
     try {
-      response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-        method:'POST',
-        headers:{'Content-Type':'application/json','x-goog-api-key':key,'Api-Revision':'2026-05-20'},
-        body:JSON.stringify({
-          model:getModel(), store:false, input,
-          response_format:{type:'text',mime_type:'application/json',schema}
-        }),
-        signal:controller.signal
+      // IMPORTANT: The Interactions API requires Api-Revision. That custom header triggers
+      // a browser CORS preflight which Google's endpoint currently rejects in web browsers.
+      // Use the browser-compatible generateContent endpoint instead; do not add Api-Revision.
+      response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body),
+        signal: controller.signal
       });
     } catch (error) {
-      if (error.name === 'AbortError') throw new Error('Geminiの応答がタイムアウトしたよ。もう一度試してね。');
-      throw new Error('通信に失敗したよ。ネット接続やブラウザの通信制限を確認してね。');
+      if (error.name === 'AbortError') throw new Error('Geminiの応答が90秒以内に完了しませんでした。通信状態を確認してね。');
+      throw new Error(`Geminiへの通信がブラウザ側で遮断されました（${error.message || 'NetworkError'}）。CORS・Safariのコンテンツブロッカー・ネット接続を確認してね。`);
     } finally { clearTimeout(timeout); }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       const message = data?.error?.message || `HTTP ${response.status}`;
-      if (response.status === 400 || response.status === 404) throw new Error(`モデル名またはAPI設定を確認してね：${message}`);
-      if (response.status === 401 || response.status === 403) throw new Error(`APIキーまたはAPIの利用権限を確認してね：${message}`);
+      if (response.status === 400 || response.status === 404) throw new Error(`モデル名またはリクエスト形式を確認してね：${message}`);
+      if (response.status === 401 || response.status === 403) throw new Error(`APIキー・Gemini APIの有効化・キーのウェブサイト制限を確認してね：${message}`);
       if (response.status === 429) throw new Error(`Geminiの利用上限に達した可能性があるよ：${message}`);
       throw new Error(`Gemini APIエラー：${message}`);
     }
+    const candidate = data?.candidates?.[0];
     const raw = extractOutputText(data);
-    if (!raw) throw new Error('Geminiから空の応答が返ってきたよ。');
+    if (!raw) {
+      const reason = candidate?.finishReason || data?.promptFeedback?.blockReason || '応答テキストなし';
+      throw new Error(`Geminiから有効なJSON応答が返りませんでした（${reason}）。もう一度試してね。`);
+    }
     try { return JSON.parse(raw); }
-    catch (_) { throw new Error('GeminiのJSON応答を読み取れなかったよ。もう一度試してね。'); }
+    catch (_) {
+      const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+      try { return JSON.parse(cleaned); }
+      catch (error) { throw new Error(`GeminiのJSON応答を読み取れませんでした：${raw.slice(0,180)}`); }
+    }
   }
 
   function normalizeProfile(raw, imageData) {
@@ -739,7 +850,7 @@
     records={wins:0,losses:0,draws:0,history:[]};saveState();renderRecords();
   });
 
-  initCanvas();renderEnemyRoster();loadState();
+  initCanvas();renderEnemyRoster();void loadState();
   $('cinemaCounter').textContent=`${MOVIE_LIBRARY_COUNT.toLocaleString('ja-JP')} PATTERNS`;
   if(getApiKey())setApiState('キー保存済み',true);
 })();
