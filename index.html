@@ -76,6 +76,15 @@ body{color:var(--text);background:radial-gradient(ellipse at 10% 0%,#e9f4e7 0,tr
 @keyframes specialPop{0%{opacity:0;transform:translate(-50%,-12px) scale(.7)}70%{opacity:1;transform:translate(-50%,3px) scale(1.05)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}@keyframes movieSweep{0%{transform:translate(0,0) rotate(0) scale(.9)}45%{transform:translate(0,45px) rotate(-28deg) scale(1.2)}100%{transform:translate(22px,0) rotate(0) scale(1.05)}}@keyframes movieVault{0%{transform:translateY(25px) scale(.8)}48%{transform:translateY(-62px) scale(1.16) rotate(12deg)}100%{transform:translateY(0) scale(1.04)}}@keyframes movieBlink{0%,100%{opacity:1;transform:translateX(0) scale(1)}35%{opacity:.2;transform:translateX(65px) scale(.7)}65%{opacity:1;transform:translateX(-22px) scale(1.2)}}@keyframes movieHeavy{0%{transform:scale(.86) translateY(-5px)}55%{transform:scale(1.28) translateY(10px);filter:brightness(1.5) drop-shadow(0 0 25px #eebf77)}100%{transform:scale(1.05)}}@keyframes movieFeint{0%{transform:translateX(0) scale(1)}35%{transform:translateX(30px) scale(.86)}70%{transform:translateX(-28px) scale(1.14)}100%{transform:translateX(12px) scale(1.04)}}@keyframes movieDash{0%{transform:translateX(-8px) scale(.75)}60%{transform:translateX(54px) scale(1.25)}100%{transform:translateX(15px) scale(1.05)}}@keyframes movieSpin{0%{transform:rotate(0) scale(.9)}50%{transform:rotate(190deg) scale(1.18)}100%{transform:rotate(360deg) scale(1.04)}}@keyframes movieCross{0%{transform:translateX(0)}40%{transform:translateX(52px) scale(1.15)}75%{transform:translateX(-25px) scale(.94)}100%{transform:translateX(12px) scale(1.04)}}@keyframes movieSurge{0%{filter:brightness(1);transform:scale(.85)}55%{filter:brightness(2) drop-shadow(0 0 32px #fff);transform:scale(1.28)}100%{filter:brightness(1.2);transform:scale(1.06)}}@keyframes movieSlam{0%{transform:translateY(-36px) scale(.84)}62%{transform:translateY(28px) scale(1.2)}100%{transform:translateY(0) scale(1.05)}}
 @media(max-width:650px){.standalone-page{padding-top:10px}.enemy-select-panel{padding:12px}.enemy-card{min-height:145px;padding:9px 4px}.enemy-card img{height:85px}.battle-entry-card{grid-template-columns:52px 1fr}.battle-entry-icon{width:50px;height:50px}.battle-entry-card .big-btn{grid-column:1/-1}.battle-arena .fighters{grid-template-columns:1fr 34px 1fr;gap:4px}.battle-arena .fighter-art{height:105px}.cinema-screen .cinema-actors{grid-template-columns:1fr 34px 1fr;inset:5px 2%}.cinema-screen .cinema-actor{height:150px}.battle-arena .cinema-screen{min-height:255px}}
 
+
+/* Dedicated aqua ultimate: layered water canvas, designed as a short 7.6s set-piece. */
+.cine-water-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;display:none;overflow:hidden}
+.master-cinema.water-special .cine-water-canvas{display:block}
+.master-cinema.water-special .cinema-actor{will-change:transform,filter}
+.master-cinema.water-special .cinema-actor .slime-body{filter:drop-shadow(0 4px 3px #4a9eb955)}
+.master-cinema.water-special .movie-special-label{border-color:#92d9e4!important;box-shadow:0 4px 0 #9fcbd0,0 0 22px #9ce9ef88!important}
+@media(prefers-reduced-motion:reduce){.cine-water-canvas{display:none!important}}
+
 </style>
 <style id="steamPixelUiSkin">
 /* Steam-like indie pixel game UI refresh */
@@ -302,6 +311,7 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
       <div class="cinema-actor player" id="cinemaPlayer" aria-label="プレイヤーモンスター"></div>
       <div class="cinema-actor enemy" id="cinemaEnemy" aria-label="敵モンスター"></div>
     </div>
+    <canvas class="cine-water-canvas" id="cineWaterCanvas" aria-hidden="true"></canvas>
     <div class="cine-shockwave" id="cineShockwave"></div>
     <div class="cine-slash" id="cineSlash"></div>
     <div class="cine-flash" id="cineFlash"></div>
@@ -842,6 +852,10 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     $('cinemaCamera').style.transform='';
     $('cineAura').style.cssText='';$('cineShockwave').style.cssText='';$('cineSlash').style.cssText='';$('cineFlash').style.cssText='';
     $('cineParticles').innerHTML='';
+    screen.classList.remove('water-special');
+    const waterCanvas=$('cineWaterCanvas');
+    if(waterCanvas){const waterCtx=waterCanvas.getContext('2d');if(waterCtx)waterCtx.clearRect(0,0,waterCanvas.width,waterCanvas.height);waterCanvas.style.display='none';} 
+
     ['cinemaPlayer','cinemaEnemy'].forEach(id=>{const a=$(id);a.classList.remove('victor','defeated');a.style.transform='';a.style.opacity='';a.style.filter='';a.querySelectorAll('.rig-part').forEach(p=>{p.style.transform='';p.style.filter='';p.style.opacity='';});});
   }
   function setCineTheme(element){
@@ -935,6 +949,173 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
       if(event.kind==='critical') await cineImpact(.75);
     }
   }
+  // Aqua Slime's signature move is not a generic glow/dash: the water itself travels,
+  // curls into a ground-hugging surge, erupts under the opponent, then falls as droplets.
+  function drawWaterFrame(ctx,W,H,t,sign){
+    ctx.clearRect(0,0,W,H);
+    const ground=H*.805, source=W*.205, target=W*.785;
+    const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+    const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+    ctx.save();
+    if(sign<0){ctx.translate(W,0);ctx.scale(-1,1)}
+
+    // A shallow pool gathers beneath the attacker before the surge starts.
+    const pool=ease(t/.19);
+    if(pool>0){
+      ctx.save();ctx.globalAlpha=.72*(1-clamp((t-.72)/.25));
+      const pg=ctx.createLinearGradient(0,ground-15,0,ground+10);
+      pg.addColorStop(0,'rgba(206,250,255,.72)');pg.addColorStop(.45,'rgba(79,190,226,.78)');pg.addColorStop(1,'rgba(43,133,190,0)');
+      ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(source+W*.035,ground+2,W*(.045+.055*pool),H*(.018+.012*pool),0,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle='rgba(238,255,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(source+W*.035,ground-1,W*(.035+.05*pool),H*.012,0,Math.PI,Math.PI*2);ctx.stroke();ctx.restore();
+    }
+
+    // The wave front actually travels across the arena; it is not a screen-wide flash.
+    const travel=ease((t-.13)/.36);
+    if(t>.13&&t<.57){
+      const front=source+(target-source)*travel;
+      const lift=H*(.06+.10*Math.sin(travel*Math.PI));
+      const grad=ctx.createLinearGradient(0,ground-lift-H*.12,0,ground+4);
+      grad.addColorStop(0,'rgba(222,253,255,.96)');grad.addColorStop(.22,'rgba(135,225,246,.98)');grad.addColorStop(.65,'rgba(63,170,216,.94)');grad.addColorStop(1,'rgba(39,126,184,.10)');
+      ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(source,ground+2);ctx.lineTo(source,ground-7);
+      ctx.bezierCurveTo(source+W*.10,ground-lift*.55,front-W*.12,ground-lift*.25,front,ground-lift);
+      ctx.bezierCurveTo(front+W*.035,ground-lift*.62,front+W*.045,ground-7,target,ground+3);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(240,255,255,.96)';ctx.lineWidth=Math.max(2,W*.004);ctx.beginPath();ctx.moveTo(source+3,ground-7);
+      ctx.bezierCurveTo(source+W*.11,ground-lift*.7,front-W*.11,ground-lift*.35,front,ground-lift);ctx.stroke();
+      // Smaller parallel stream ribbons give the surge volume and direction.
+      for(let k=0;k<3;k++){
+        const yy=ground-5-k*5;
+        ctx.strokeStyle=['rgba(228,255,255,.82)','rgba(123,219,244,.85)','rgba(39,143,199,.7)'][k];ctx.lineWidth=2+k;
+        ctx.beginPath();ctx.moveTo(source+W*.015,yy);ctx.quadraticCurveTo(source+(front-source)*.48,yy-7-k*4,front-W*.015,ground-lift*.48+k*4);ctx.stroke();
+      }
+    }
+
+    // A vertical geyser erupts under the target, with a narrow neck and a crown of spray.
+    const eruption=clamp((t-.405)/.13),fall=clamp((.70-t)/.18);
+    const pillarPower=Math.min(1,eruption*1.18)*Math.min(1,fall*1.15);
+    if(pillarPower>.005){
+      const h=H*.48*pillarPower, half=W*.045*(.62+.38*pillarPower), x=target;
+      const water=ctx.createLinearGradient(x-half,0,x+half,0);
+      water.addColorStop(0,'rgba(38,139,197,.86)');water.addColorStop(.28,'rgba(103,207,235,.97)');water.addColorStop(.52,'rgba(232,255,255,.98)');water.addColorStop(.78,'rgba(91,197,231,.96)');water.addColorStop(1,'rgba(28,123,185,.75)');
+      ctx.fillStyle=water;ctx.beginPath();ctx.moveTo(x-half,ground);ctx.bezierCurveTo(x-half*1.25,ground-h*.28,x-half*.45,ground-h*.75,x-half*.18,ground-h);
+      ctx.quadraticCurveTo(x,ground-h*.82,x+half*.22,ground-h*.98);ctx.bezierCurveTo(x+half*.75,ground-h*.63,x+half*1.18,ground-h*.3,x+half,ground);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(238,255,255,.96)';ctx.lineWidth=Math.max(2,W*.004);ctx.beginPath();ctx.moveTo(x-half*.42,ground-h*.2);ctx.quadraticCurveTo(x-half*.12,ground-h*.62,x+half*.03,ground-h*.84);ctx.stroke();
+      // Crown sheets fan out sideways at the top of the geyser.
+      ctx.strokeStyle='rgba(220,251,255,.96)';ctx.lineWidth=Math.max(2,W*.005);ctx.lineCap='round';
+      for(let i=0;i<4;i++){
+        const dir=i<2?-1:1, spread=(i%2?1.45:.8);
+        ctx.beginPath();ctx.moveTo(x,ground-h*.78);ctx.quadraticCurveTo(x+dir*half*spread,ground-h*(1.08+(i%2)*.07),x+dir*half*(2.0+(i%2)*.7),ground-h*.72);ctx.stroke();
+      }
+    }
+
+    // Droplets follow separate ballistic arcs after the geyser breaks apart.
+    const dropStart=.49;
+    for(let i=0;i<18;i++){
+      const birth=dropStart+(i%6)*.018, age=t-birth;
+      if(age<0||age>.32)continue;
+      const q=age/.32, angle=(-1.15+(i%9)*.285), speed=.18+(i%4)*.035;
+      const dx=Math.cos(angle)*W*speed*q, dy=(-Math.sin(Math.abs(angle)+.15)*H*.34*q)+(H*.57*q*q);
+      const x=target+dx+(i%2?1:-1)*(i%3)*4, y=ground-H*.27+dy;
+      ctx.globalAlpha=Math.max(0,1-q*.92);ctx.fillStyle=i%3===0?'#f4ffff':i%3===1?'#8be2f4':'#45add9';
+      ctx.beginPath();ctx.ellipse(x,y,2.2+(i%3),4.5+(i%4),angle*.2,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=1;
+    }
+
+    // Ripples remain after impact, then gently fade instead of abruptly vanishing.
+    if(t>.56){
+      const q=clamp((t-.56)/.39), alpha=(1-q)*.75;
+      ctx.globalAlpha=alpha;ctx.strokeStyle='#e8fcff';ctx.lineWidth=2;
+      for(let i=0;i<3;i++){
+        ctx.beginPath();ctx.ellipse(target,ground+2,W*(.025+q*.075+i*.018),H*(.012+q*.01+i*.003),0,0,Math.PI*2);ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+    }
+
+    // Tiny bubbles and spray are kept near the actual attack path, not sprinkled everywhere.
+    if(t<.9){
+      for(let i=0;i<9;i++){
+        const phase=(t*1.8+i*.113)%1, x=source+(target-source)*Math.min(1,phase), y=ground-8-Math.sin(phase*Math.PI)*H*.11-(i%3)*7;
+        ctx.globalAlpha=(1-t)*.55;ctx.fillStyle=i%2?'#f5ffff':'#a6eafa';ctx.fillRect(x,y,3+(i%2),3+(i%2));
+      }
+      ctx.globalAlpha=1;
+    }
+    ctx.restore();
+  }
+  function runWaterCanvas(duration,sign){
+    const canvas=$('cineWaterCanvas');
+    if(!canvas)return sleep(duration);
+    const rect=canvas.getBoundingClientRect(),W=Math.max(1,rect.width),H=Math.max(1,rect.height),dpr=Math.min(1.5,window.devicePixelRatio||1);
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);canvas.style.display='block';
+    const start=performance.now();
+    return new Promise(resolve=>{
+      const frame=now=>{
+        const elapsed=now-start,t=Math.min(1,elapsed/duration);
+        drawWaterFrame(ctx,W,H,t,sign);
+        if(t<1)requestAnimationFrame(frame);else{ctx.clearRect(0,0,W,H);canvas.style.display='none';resolve();}
+      };
+      requestAnimationFrame(frame);
+    });
+  }
+  async function playWaterUltimate(event,attacker,attackerSide){
+    const defending=attackerSide==='player'?'enemy':'player';
+    const a=$(attackerSide==='player'?'cinemaPlayer':'cinemaEnemy');
+    const d=$(defending==='player'?'cinemaPlayer':'cinemaEnemy');
+    const sign=attackerSide==='player'?1:-1,W=$('cinemaScreen').clientWidth;
+    const body=a.querySelector('.slime-body')||a.querySelector('.slice-mid')||a.querySelector('.actor-rig');
+    $('cinemaPatternInfo').textContent='AQUA SPECIAL / TIDAL BREAK';
+    $('cinemaScreen').classList.add('water-special');
+    $('cinemaScreen').dataset.theme='water';
+    $('specialMoveLabel').hidden=false;$('specialMoveLabel').classList.add('show');
+    $('specialMoveName').textContent=safeText(event.specialName||'アクアバブル','アクアバブル',32);
+    $('cineAura').style.left=attackerSide==='player'?'3%':'60%';
+    $('cineAura').style.background='radial-gradient(ellipse,#eaffff 0,#8ce5f5bb 32%,#3fadd477 60%,transparent 76%)';
+
+    const waterRun=runWaterCanvas(7600,sign);
+    // 0.0-0.8s: the slime lowers its centre of mass; its face stays pointed at the target.
+    await Promise.all([
+      cineAnimate($('cinemaCamera'),[{transform:'scale(1)'},{transform:`scale(1.08) translateX(${-sign*W*.018}px)`}],820,'cubic-bezier(.2,.7,.25,1)'),
+      cineAnimate(a,[{transform:'translate(0,0) scale(1)'},{transform:`translate(${sign*W*.018}px,8px) scale(1.08,.84)`}],820,'cubic-bezier(.3,.85,.25,1)'),
+      cineAnimate(body,[{transform:'scale(1,1)'},{transform:'scale(1.16,.78) translateY(5%)'},{transform:'scale(1.08,.88)'}],820,'cubic-bezier(.2,.85,.25,1)'),
+      cineAnimate($('cineAura'),[{opacity:0,transform:'scale(.35)'},{opacity:.45,transform:'scale(.95)'}],820)
+    ]);
+    // 0.8-2.3s: it stretches into a moving water mass and surges along the ground.
+    $('specialMoveLabel').classList.remove('show');$('specialMoveLabel').hidden=true;
+    await Promise.all([
+      cineAnimate(a,[{transform:`translate(${sign*W*.018}px,8px) scale(1.08,.84)`},{transform:`translate(${sign*W*.15}px,-5px) scale(1.28,.78)`},{transform:`translate(${sign*W*.19}px,0) scale(1.18,.88)`}],1450,'cubic-bezier(.12,.88,.18,1)'),
+      cineAnimate(body,[{transform:'scale(1.08,.88)'},{transform:'scale(1.42,.68) translateY(4%)'},{transform:'scale(1.12,.9)'}],1450,'cubic-bezier(.12,.88,.18,1)'),
+      cineAnimate($('cinemaCamera'),[{transform:`scale(1.08) translateX(${-sign*W*.018}px)`},{transform:`scale(1.14) translateX(${-sign*W*.055}px)`}],1450,'cubic-bezier(.15,.8,.2,1)')
+    ]);
+    // 2.3-3.6s: the wave curls up under the target; no generic slash is used.
+    await Promise.all([
+      cineAnimate(d,[{transform:'translate(0,0) rotate(0) scale(1)'},{transform:`translate(${sign*W*.025}px,-15px) rotate(${sign*8}deg) scale(.94,1.06)`},{transform:`translate(${sign*W*.08}px,-24px) rotate(${sign*14}deg) scale(.9,.98)`}],1250,'cubic-bezier(.16,.75,.2,1)'),
+      cineAnimate(a,[{transform:`translate(${sign*W*.19}px,0) scale(1.18,.88)`},{transform:`translate(${sign*W*.13}px,-8px) scale(1.05,.94)`}],1250,'cubic-bezier(.2,.8,.25,1)'),
+      cineAnimate($('cinemaCamera'),[{transform:`scale(1.14) translateX(${-sign*W*.055}px)`},{transform:`scale(1.22) translateX(${-sign*W*.07}px)`}],1250)
+    ]);
+    // The geyser's contact frame gets a short stop and a contained camera jolt.
+    $('cinemaScreen').classList.add('cine-hitstop');await sleep(105);$('cinemaScreen').classList.remove('cine-hitstop');
+    await Promise.all([
+      cineAnimate($('cinemaCamera'),[{transform:`scale(1.22) translateX(${-sign*W*.07}px)`},{transform:`scale(1.19) translateX(${(-sign*W*.07)-7}px)`},{transform:`scale(1.21) translateX(${-sign*W*.07}px)`},{transform:`scale(1.18) translateX(${-sign*W*.06}px)`}],430,'linear'),
+      cineAnimate(d,[{transform:`translate(${sign*W*.08}px,-24px) rotate(${sign*14}deg) scale(.9,.98)`},{transform:`translate(${sign*W*.12}px,-42px) rotate(${sign*19}deg) scale(.86,.94)`}],520,'cubic-bezier(.12,.8,.2,1)')
+    ]);
+    // 3.6-5.5s: recoil; the attacker springs back while the target is carried by the water.
+    await Promise.all([
+      cineAnimate(a,[{transform:`translate(${sign*W*.13}px,-8px) scale(1.05,.94)`},{transform:'translate(0,0) scale(1,1)'}],1450,'cubic-bezier(.18,.8,.25,1)'),
+      cineAnimate(body,[{transform:'scale(1.12,.9)'},{transform:'scale(.88,1.12) translateY(-3%)'},{transform:'scale(1,1)'}],1450,'cubic-bezier(.18,.8,.25,1)'),
+      cineAnimate(d,[{transform:`translate(${sign*W*.12}px,-42px) rotate(${sign*19}deg) scale(.86,.94)`},{transform:`translate(${sign*W*.15}px,12px) rotate(${sign*8}deg) scale(1.08,.9)`}],1450,'cubic-bezier(.16,.72,.2,1)'),
+      cineAnimate($('cinemaCamera'),[{transform:`scale(1.18) translateX(${-sign*W*.06}px)`},{transform:'scale(1.04) translateX(0)'}],1450)
+    ]);
+    // 5.5-7.6s: droplets fall; both creatures settle into readable poses.
+    await Promise.all([
+      cineAnimate(d,[{transform:`translate(${sign*W*.15}px,12px) rotate(${sign*8}deg) scale(1.08,.9)`},{transform:`translate(${sign*W*.11}px,0) rotate(${sign*3}deg) scale(1)`}],1500,'cubic-bezier(.2,.75,.25,1)'),
+      cineAnimate(a,[{transform:'translate(0,0) scale(1)'},{transform:'translate(0,-5px) scale(.96,1.06)'},{transform:'translate(0,0) scale(1)'}],1500,'cubic-bezier(.2,.8,.25,1)'),
+      cineAnimate($('cineAura'),[{opacity:.45,transform:'scale(.95)'},{opacity:0,transform:'scale(1.3)'}],1250)
+    ]);
+    await waterRun;
+    $('cinemaCamera').style.transform='';a.style.transform='';d.style.transform='';
+    if(body)body.style.transform='';
+    $('cineAura').style.opacity='0';$('cinemaScreen').classList.remove('water-special');
+  }
+
   async function playUltimateImpact(event){
     const attacking=event.side==='enemy'?'enemy':'player';
     const defending=attacking==='player'?'enemy':'player';
@@ -1032,12 +1213,19 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     $('specialMoveName').textContent=special?safeText(event.specialName,'必殺技',32):'';
     screen.dataset.move=event.kind;screen.dataset.side=event.side||'player';screen.dataset.outcome=event.outcome||'';
     try{
-      if(special) await playUltimateImpact(event);
+      if(special){
+        const attackerSide=event.side==='enemy'?'enemy':'player';
+        const attacker=attackerSide==='player'?player:enemy;
+        if(attacker?.element==='水'||attacker?.rigType==='blueSlime') await playWaterUltimate(event,attacker,attackerSide);
+        else await playUltimateImpact(event);
+      }
       else if(event.kind==='finish') await playFinalCollision(event);
       else await playBasicAction(event);
     }finally{
       $('specialMoveLabel').classList.remove('show');$('specialMoveLabel').hidden=true;
-      screen.classList.remove('cine-hitstop');cinemaPlaying=false;
+      screen.classList.remove('cine-hitstop','water-special');
+      const wc=$('cineWaterCanvas');if(wc)wc.style.display='none';
+      cinemaPlaying=false;
       $('replayMovie').disabled=battleActive;
     }
     return event.kind==='finish'?2:event.kind==='special'?1:0;
