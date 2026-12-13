@@ -392,6 +392,88 @@ input[type=password],input[type=text],textarea{background:#fff!important;border:
 @media(max-width:390px){.mode-roster{grid-template-columns:repeat(2,minmax(0,1fr))}.draw-challenge-preview img{width:58px;height:58px}}
 </style>
 
+
+<style id="aiPixelBattleDrawWorkspace">
+/* Drawing workspace: three-column pixel-art studio, tuned for iPad and desktop. */
+body.draw-mode{background:#1fc5bf;background-image:radial-gradient(circle at 12px 12px,rgba(255,255,255,.09) 2px,transparent 2.5px),radial-gradient(circle at 31px 31px,rgba(0,93,95,.08) 2px,transparent 2.5px),linear-gradient(135deg,#19c4be,#20bdb7 55%,#12b4b1);background-size:42px 42px,42px 42px,auto}
+body.draw-mode .app{max-width:1540px;width:100%;padding:12px 16px 28px}
+body.draw-mode .pixel-pagebar{margin:0 0 13px;background:#ecfffa;border:3px solid #34434b;box-shadow:4px 4px 0 rgba(0,75,76,.55);border-radius:7px;padding:9px 13px;color:#1d5555;min-height:46px}
+body.draw-mode .pixel-pagebar .pixel-back{border:2px solid #3e5056;background:#fff;color:#1b7771;border-radius:6px;padding:7px 11px;font-weight:950;box-shadow:2px 2px 0 #bddbd4}
+body.draw-mode .pixel-pagebar span{font-weight:1000;letter-spacing:.13em;color:#236d68}
+body.draw-mode .pixel-pagebar b{color:#c27a28}
+.draw-workspace{padding:0!important;margin:0!important}
+.draw-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 2px 12px;color:#174d4c}
+.draw-workspace-heading h2{margin:0;font-size:clamp(19px,2.2vw,26px);font-weight:1000;letter-spacing:.02em;color:#123f40}
+.draw-workspace-heading p{margin:4px 0 0;color:#276d68;font-size:12px;font-weight:700}
+.draw-kicker{display:block;color:#eafff8;font-size:9px;font-weight:1000;letter-spacing:.18em;margin-bottom:3px;text-shadow:0 1px 1px #087c78}
+.draw-step-pill{white-space:nowrap;border:2px solid #34464b;background:#fff9e9;color:#6d5536;padding:8px 11px;border-radius:6px;font-size:10px;font-weight:1000;box-shadow:3px 3px 0 rgba(0,75,76,.35)}
+.draw-step-pill b{color:#c47b32}
+.draw-workspace-grid{display:grid;grid-template-columns:184px minmax(300px,1fr) 278px;gap:13px;align-items:stretch}
+.draw-tool-panel,.draw-opponent-panel{min-width:0;background:#fffdf6!important;border:3px solid #3a464a!important;border-radius:7px!important;box-shadow:4px 4px 0 rgba(0,76,75,.42)!important;padding:11px!important;color:#3f403b}
+.draw-panel-title{display:flex;align-items:center;justify-content:space-between;padding:0 1px 8px;margin-bottom:8px;border-bottom:2px solid #d8d3c5;color:#32444a;font-weight:1000;font-size:12px;letter-spacing:.1em}
+.draw-panel-title small{font-size:9px;color:#958c7a;letter-spacing:0}
+.draw-tool-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.draw-tool{min-width:0;min-height:47px;padding:4px 2px;background:#fbf7ed;border:2px solid #a6a08f;border-radius:5px;color:#454842;box-shadow:2px 2px 0 #d6d0c1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation}
+.draw-tool span{font-size:21px;line-height:1;font-weight:900}
+.draw-tool small{font-size:8px;font-weight:900;white-space:nowrap}
+.draw-tool.active{background:#fff1bd;border-color:#d18b2d;color:#a35d13;box-shadow:inset 0 0 0 1px #f6c76c,2px 2px 0 #c5ac81}
+.draw-tool-section{padding:9px 0 8px;border-bottom:1px solid #e6dfd1}
+.draw-control-label{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:7px;color:#665c4b;font-size:9px;font-weight:1000;letter-spacing:.08em}
+.draw-control-label small{font-size:8px;color:#968b78;letter-spacing:0}
+.draw-control-label b{color:#486f69;font-size:10px;letter-spacing:0}
+.draw-brush-range{width:100%;margin:0;accent-color:#e29a37;height:18px}
+.draw-selected-color{display:grid;grid-template-columns:44px 1fr;gap:7px;align-items:center}
+.draw-selected-color input[type=color]{width:44px;height:35px;padding:2px;border:2px solid #a59b88;background:#fff;border-radius:4px}
+.draw-selected-color input[type=text]{min-width:0;width:100%;height:31px;padding:4px 7px;border:2px solid #bdb4a2;border-radius:4px;background:#fff;font:900 11px ui-monospace,monospace;color:#524a40}
+.draw-rgb-row{display:grid;gap:4px;margin-top:7px}
+.draw-rgb-row label{display:grid;grid-template-columns:12px minmax(0,1fr) 27px;gap:5px;align-items:center;font-size:9px;font-weight:1000;color:#726858}
+.draw-rgb-row label:nth-child(1){color:#c64a4a}.draw-rgb-row label:nth-child(2){color:#4b9764}.draw-rgb-row label:nth-child(3){color:#477fc1}
+.draw-rgb-row input{width:100%;height:14px;margin:0;accent-color:#a7a093}
+.draw-rgb-row output{text-align:right;color:#5d594f;font:9px ui-monospace,monospace}
+.draw-palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.draw-palette .color-dot{width:100%;height:22px;min-width:0;border:1.5px solid #898477;border-radius:3px;padding:0;box-shadow:1px 1px 0 #d3ccbd}
+.draw-palette .color-dot.active{outline:2px solid #d98d31;outline-offset:1px}
+.draw-clear-btn{width:100%;margin-top:10px;padding:8px 6px;background:#fff4ed;border:2px solid #c68e75;border-radius:5px;color:#99563f;font-size:10px;font-weight:1000;box-shadow:2px 2px 0 #e5cabc}
+.draw-canvas-column{min-width:0;display:flex;flex-direction:column;gap:9px}
+.draw-canvas-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:6px 8px 6px 11px;background:#ecfffa;border:3px solid #34464b;border-radius:7px;box-shadow:3px 3px 0 rgba(0,76,75,.38)}
+.draw-canvas-toolbar>div{display:flex;align-items:center;gap:9px;min-width:0}
+.canvas-label{color:#246d68;font-size:10px;font-weight:1000;letter-spacing:.1em;white-space:nowrap}
+.draw-canvas-toolbar small{color:#8a897b;font-size:9px;font-weight:900;white-space:nowrap}
+.draw-start-btn{width:auto!important;min-width:142px;margin:0!important;padding:9px 17px!important;border:2px solid #b36b23!important;border-radius:20px!important;background:#ffad40!important;color:#5b3513!important;box-shadow:0 3px 0 #d27b25!important;font-size:12px!important;font-weight:1000!important;letter-spacing:.03em}
+.draw-start-btn:disabled{opacity:.6}
+.draw-canvas-frame{width:100%;aspect-ratio:1/1;max-height:min(66vh,690px);min-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0!important;border:3px solid #34464b!important;border-radius:2px!important;background-color:#f3f3f3!important;background-image:linear-gradient(45deg,#cecece 25%,transparent 25%,transparent 75%,#cecece 75%),linear-gradient(45deg,#cecece 25%,transparent 25%,transparent 75%,#cecece 75%)!important;background-position:0 0,18px 18px!important;background-size:36px 36px!important;box-shadow:4px 4px 0 rgba(0,76,75,.4)!important}
+.draw-canvas{display:block;width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:1/1!important;object-fit:contain;background:transparent!important;image-rendering:pixelated!important;touch-action:none;cursor:crosshair}
+.draw-canvas-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-height:38px;padding:7px 9px;background:#eafff8;border:2px solid #6b9c91;border-radius:5px;color:#476d64}
+.draw-canvas-footer .hint{padding:0;margin:0;color:#52776d;font-size:10px;line-height:1.5;font-weight:800}
+.canvas-hint{white-space:nowrap;color:#8a8a78;font-size:8px;font-weight:900}
+.draw-opponent-panel{display:flex!important;flex-direction:column;gap:10px!important;min-height:100%;padding:12px!important}
+.draw-opponent-empty{display:flex;flex:1;min-height:270px;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;background:#fff9ed;border:2px dashed #c9b99b;border-radius:5px}
+.draw-opponent-empty[hidden]{display:none!important}
+.opponent-empty-icon{display:grid;place-items:center;width:65px;height:65px;margin-bottom:12px;border:5px solid #e9dfcb;border-radius:50%;color:#d59b4c;font-size:24px;font-weight:1000}
+.draw-opponent-empty .draw-kicker{color:#b08c54;text-shadow:none}
+.draw-opponent-empty h3{margin:5px 0 7px;color:#a94336;font-size:18px;font-weight:1000}
+.draw-opponent-empty p{margin:0;color:#887966;font-size:11px;line-height:1.7}
+.draw-opponent-footer{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:auto;padding-top:9px;border-top:1px solid #e5dece;color:#857966;font-size:8px;font-weight:1000;letter-spacing:.09em}
+.draw-change-enemy{padding:6px 8px;background:#eff7eb;border:1.5px solid #8eae88;border-radius:4px;color:#527854;font-size:9px;font-weight:1000}
+.draw-challenge-preview{display:flex;flex-direction:column;align-items:stretch!important;gap:8px!important;width:100%;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.draw-challenge-preview[hidden]{display:none!important}
+.opponent-card-kicker{color:#8b806d;font-size:9px;font-weight:1000;letter-spacing:.14em}
+.opponent-card-name{margin:0!important;color:#b53732!important;text-align:center;font-size:clamp(18px,2vw,24px)!important;font-weight:1000;letter-spacing:.02em;overflow-wrap:anywhere}
+.opponent-card-art{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1/1;max-height:240px;overflow:hidden;background:#fff9ed;border:1px solid #e3d7c0;border-radius:4px}
+.opponent-card-art:before,.opponent-card-art:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.opponent-card-art:before{width:66%;height:66%;border:10px solid rgba(204,183,148,.22);border-radius:50%}
+.opponent-card-art:after{width:88%;height:1px;background:rgba(204,183,148,.35);box-shadow:0 -1px 0 rgba(204,183,148,.15)}
+.opponent-card-art img{position:relative;z-index:1;width:80%;height:80%;object-fit:contain;image-rendering:pixelated}
+.opponent-card-type{text-align:center;color:#8d7250;font-size:10px;font-weight:1000}
+.opponent-card-description{margin:0!important;padding:9px 10px;background:#fff9ed;border:1px solid #e2d6c1;color:#554d42!important;font-size:11px!important;font-weight:800;line-height:1.65!important;min-height:66px}
+.opponent-card-special{display:flex;gap:8px;align-items:center;padding:8px 9px;background:#f4f0e5;border:1px solid #e2d7c1;color:#655b4d;font-size:10px}
+.opponent-card-special b{color:#a34b42}
+body.draw-mode .draw-workspace .section-head{display:none}
+@media(max-width:1050px){.draw-workspace-grid{grid-template-columns:154px minmax(260px,1fr) 228px;gap:9px}.draw-tool-panel,.draw-opponent-panel{padding:8px!important}.draw-tool{min-height:43px}.draw-canvas-frame{min-height:260px}.draw-opponent-empty{min-height:220px}.opponent-card-art{max-height:190px}}
+@media(max-width:760px){body.draw-mode .app{padding:8px 8px 20px}.draw-workspace-grid{grid-template-columns:118px minmax(0,1fr);gap:8px}.draw-tool-panel{grid-column:1;grid-row:1/3}.draw-canvas-column{grid-column:2;grid-row:1}.draw-opponent-panel{grid-column:2;grid-row:2;min-height:180px}.draw-canvas-frame{min-height:0;max-height:none}.draw-opponent-empty{min-height:150px}.opponent-card-art{max-height:130px;aspect-ratio:3/2}.draw-workspace-heading p{font-size:10px}.draw-start-btn{min-width:112px;padding:8px 9px!important;font-size:10px!important}.draw-tool{min-height:42px}.draw-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.draw-rgb-row label{grid-template-columns:9px minmax(0,1fr) 22px;gap:3px}}
+@media(max-width:520px){.draw-workspace-grid{grid-template-columns:1fr}.draw-tool-panel{grid-column:1;grid-row:2}.draw-canvas-column{grid-column:1;grid-row:1}.draw-opponent-panel{grid-column:1;grid-row:3}.draw-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.draw-tool-panel{padding:9px!important}.draw-tool-section{padding:7px 0}.draw-opponent-empty{min-height:135px}.draw-canvas-footer{display:block}.canvas-hint{display:block;margin-top:4px}.draw-workspace-heading{align-items:flex-start}.draw-step-pill{font-size:8px;padding:6px 7px}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -440,42 +522,71 @@ input[type=password],input[type=text],textarea{background:#fff!important;border:
 <div class="hint api-key-note">APIキーはこのブラウザに保存され、次回から入力不要。共有端末では保存をOFFにしてね。キーは公開HTMLには書き込まれないよ。</div>
 </div>
 </section>
-<section class="section" id="create">
-<div class="section-head"><div><h2>✏️ モンスターを描こう</h2><p>自由にお絵かき。どんな子が生まれるかな？</p></div><span class="step">おえかき</span></div>
-<div class="draw-layout">
-<div class="panel">
-<div class="canvas-wrap"><canvas aria-label="モンスターを描くキャンバス" class="draw-canvas" height="64" id="drawCanvas" width="64"></canvas></div>
-<div class="tools">
-<button aria-label="黒" class="color-dot active" data-color="#151a2a" style="background:#151a2a"></button>
-<button aria-label="ピンク" class="color-dot" data-color="#ff557a" style="background:#ff557a"></button>
-<button aria-label="青" class="color-dot" data-color="#168fe8" style="background:#168fe8"></button>
-<button aria-label="紫" class="color-dot" data-color="#8659e8" style="background:#8659e8"></button>
-<button aria-label="オレンジ" class="color-dot" data-color="#f2a52b" style="background:#f2a52b"></button>
-<button aria-label="黄色" class="color-dot" data-color="#ffe13b" style="background:#ffe13b"></button>
-<button aria-label="緑" class="color-dot" data-color="#27be67" style="background:#27be67"></button>
-<button aria-label="水色" class="color-dot" data-color="#35d4e7" style="background:#35d4e7"></button>
-<button aria-label="白" class="color-dot" data-color="#ffffff" style="background:#ffffff"></button>
-<button aria-label="茶色" class="color-dot" data-color="#8b573d" style="background:#8b573d"></button>
-<button class="tool-btn" id="eraserBtn">消しゴム</button>
-<button class="tool-btn" id="fillBtn" type="button">塗りつぶし</button>
-<button class="tool-btn" id="undoCanvas" type="button">↶ 戻す</button><button class="tool-btn" id="redoCanvas" type="button">↷ 進む</button>
-<label class="pixel-color-label">色 <input aria-label="色を選ぶ" id="customColor" type="color" value="#151a2a"></label>
-<label class="range-wrap">太さ <input id="brushSize" max="8" min="1" type="range" value="2"/><b id="brushValue">2</b></label>
-<button class="tool-btn" id="clearCanvas">全消去</button>
-</div>
-<button class="action-btn primary big-btn" id="analyzeBtn">✦　Geminiでモンスターを鑑定する</button>
-<div class="hint" id="drawStatus">ドット絵を描いて鑑定しよう。挑戦モードでは、鑑定のあと選んだ相手との勝負が始まるよ。</div>
-</div>
-<aside class="panel side-note">
-<div><h3>🎨 描き方のヒント</h3><p>顔だけでも、全身でも、謎の生物でもOK。線や色からGeminiが想像力を広げて、モンスターの設定を作ってくれる。</p></div>
-<div class="tip-list">
-<div class="tip"><span>👁️</span><div><b>目や口を描く</b><br/>表情があると特徴がつきやすい。</div></div>
-<div class="tip"><span>⚡</span><div><b>武器や模様を追加</b><br/>能力や必殺技のヒントになる。</div></div>
-<div class="tip"><span>🌀</span><div><b>正解はない</b><br/>変な形ほど面白い能力になるかも。</div></div>
-</div>
-<div class="notice">注意：APIキーは自分のキーを入力してね。公開サイトのHTMLにキーを直接書き込まないこと。</div>
-</aside>
-</div>
+<section class="section draw-workspace" id="create">
+  <div class="draw-workspace-heading">
+    <div><span class="draw-kicker">PIXEL MONSTER STUDIO</span><h2>モンスターを描こう</h2><p>相手の特徴を見ながら、勝てるモンスターを自由にデザインしよう。</p></div>
+    <span class="draw-step-pill">STEP 01 <b>／</b> DRAW</span>
+  </div>
+  <div class="draw-workspace-grid">
+    <aside class="panel draw-tool-panel" aria-label="描画ツール">
+      <div class="draw-panel-title"><span>TOOLS</span><small>描画ツール</small></div>
+      <div class="draw-tool-grid">
+        <button class="draw-tool active" id="penBtn" data-tool="pen" type="button" aria-label="鉛筆"><span>✎</span><small>鉛筆</small></button>
+        <button class="draw-tool" id="fillBtn" data-tool="fill" type="button" aria-label="塗りつぶし"><span>▨</span><small>塗りつぶし</small></button>
+        <button class="draw-tool" id="eyedropperBtn" data-tool="eyedropper" type="button" aria-label="スポイト"><span>◉</span><small>スポイト</small></button>
+        <button class="draw-tool" id="eraserBtn" data-tool="eraser" type="button" aria-label="消しゴム"><span>▱</span><small>消しゴム</small></button>
+        <button class="draw-tool" id="triangleBtn" data-tool="triangle" type="button" aria-label="三角形"><span>△</span><small>三角形</small></button>
+        <button class="draw-tool" id="rectangleBtn" data-tool="rectangle" type="button" aria-label="四角形"><span>□</span><small>四角形</small></button>
+        <button class="draw-tool" id="undoCanvas" type="button" aria-label="元に戻す"><span>↶</span><small>戻す</small></button>
+        <button class="draw-tool" id="redoCanvas" type="button" aria-label="やり直す"><span>↷</span><small>進む</small></button>
+      </div>
+      <div class="draw-tool-section">
+        <div class="draw-control-label"><span>BRUSH SIZE</span><b><span id="brushValue">2</span> px</b></div>
+        <input id="brushSize" class="draw-brush-range" type="range" min="1" max="12" value="2" aria-label="ブラシサイズ"/>
+      </div>
+      <div class="draw-tool-section color-section">
+        <div class="draw-control-label"><span>COLOR PICKER</span><small>色を選択</small></div>
+        <div class="draw-selected-color"><input aria-label="色を選ぶ" id="customColor" type="color" value="#151a2a"/><input id="hexColor" type="text" value="#151A2A" maxlength="7" aria-label="カラーコード" spellcheck="false"/></div>
+        <div class="draw-rgb-row"><label>R <input id="redRange" type="range" min="0" max="255" value="21"/><output id="redValue">21</output></label><label>G <input id="greenRange" type="range" min="0" max="255" value="26"/><output id="greenValue">26</output></label><label>B <input id="blueRange" type="range" min="0" max="255" value="42"/><output id="blueValue">42</output></label></div>
+      </div>
+      <div class="draw-tool-section palette-section">
+        <div class="draw-control-label"><span>COLOR PALETTE</span><small>パレット</small></div>
+        <div class="draw-palette">
+          <button class="color-dot" data-color="#ffffff" title="白" aria-label="白" style="background:#ffffff"></button>
+          <button class="color-dot" data-color="#b8b8b8" title="グレー" aria-label="グレー" style="background:#b8b8b8"></button>
+          <button class="color-dot" data-color="#333333" title="チャコール" aria-label="チャコール" style="background:#333333"></button>
+          <button class="color-dot" data-color="#111111" title="黒" aria-label="黒" style="background:#111111"></button>
+          <button class="color-dot" data-color="#8d1733" title="ワイン" aria-label="ワイン" style="background:#8d1733"></button>
+          <button class="color-dot" data-color="#ed243b" title="赤" aria-label="赤" style="background:#ed243b"></button>
+          <button class="color-dot" data-color="#ff8b32" title="オレンジ" aria-label="オレンジ" style="background:#ff8b32"></button>
+          <button class="color-dot" data-color="#ffce34" title="黄色" aria-label="黄色" style="background:#ffce34"></button>
+          <button class="color-dot" data-color="#98d72d" title="ライム" aria-label="ライム" style="background:#98d72d"></button>
+          <button class="color-dot" data-color="#20aa65" title="緑" aria-label="緑" style="background:#20aa65"></button>
+          <button class="color-dot" data-color="#42d4dc" title="水色" aria-label="水色" style="background:#42d4dc"></button>
+          <button class="color-dot" data-color="#237dd5" title="青" aria-label="青" style="background:#237dd5"></button>
+          <button class="color-dot" data-color="#293b9b" title="紺" aria-label="紺" style="background:#293b9b"></button>
+          <button class="color-dot" data-color="#7146bf" title="紫" aria-label="紫" style="background:#7146bf"></button>
+          <button class="color-dot" data-color="#df7cc1" title="ピンク" aria-label="ピンク" style="background:#df7cc1"></button>
+          <button class="color-dot" data-color="#8b573d" title="茶色" aria-label="茶色" style="background:#8b573d"></button>
+          <button class="color-dot active" data-color="#151a2a" title="濃い黒" aria-label="濃い黒" style="background:#151a2a"></button>
+          <button class="color-dot" data-color="#f3d9ad" title="肌色" aria-label="肌色" style="background:#f3d9ad"></button>
+        </div>
+      </div>
+      <button class="draw-clear-btn" id="clearCanvas" type="button">⌫　キャンバスを消去</button>
+    </aside>
+
+    <main class="draw-canvas-column">
+      <div class="draw-canvas-toolbar"><div><span class="canvas-label">DRAWING CANVAS</span><small>64 × 64 PIXELS</small></div><button class="draw-start-btn action-btn primary" id="analyzeBtn" type="button">START BATTLE　→</button></div>
+      <div class="canvas-wrap draw-canvas-frame"><canvas aria-label="64×64ドットのモンスター描画キャンバス" class="draw-canvas" height="64" id="drawCanvas" width="64"></canvas></div>
+      <div class="draw-canvas-footer"><div class="hint" id="drawStatus" aria-live="polite">キャンバスにモンスターを描こう。相手を選ぶと、ここに相手の情報が表示されるよ。</div><span class="canvas-hint">透明背景　／　ドット表示</span></div>
+    </main>
+
+    <aside class="panel side-note draw-opponent-panel" aria-label="対戦相手">
+      <div class="draw-challenge-preview" id="drawingChallengePreview" hidden></div>
+      <div class="draw-opponent-empty" id="drawOpponentEmpty"><div class="opponent-empty-icon">VS</div><span class="draw-kicker">YOUR CHALLENGER</span><h3>対戦相手を選ぼう</h3><p>相手の姿や特徴を見て、勝てそうなモンスターを考えよう。</p></div>
+      <div class="draw-opponent-footer"><span>OPPONENT INFO</span><button class="draw-change-enemy" id="openEnemySelectFromDraw" type="button">相手を変更　↗</button></div>
+    </aside>
+  </div>
 </section>
 <section class="section" id="battleEntry">
 <div class="section-head"><div><h2>⚔️ DRAWING BATTLE</h2><p>相手のモンスターを見て、勝てそうなモンスターを描こう。</p></div><span class="step">じどうバトル</span></div>
@@ -592,6 +703,7 @@ input[type=password],input[type=text],textarea{background:#fff!important;border:
   };
   const defaultStats = { hp: 96, attack: 15, defense: 9, speed: 9 };
   let drawing = false, hasDrawing = false, color = '#151a2a', brush = 2, erasing = false;
+  let drawingTool = 'pen', shapeStart = null, shapeBaseImage = null;
   let player = null, enemy = null, battle = null, battleActive = false, battleOver = false;
   let monsters = [], selectedBookMonster = null;
   let matchTurn = 0, playerGuard = false, enemyGuard = false;
@@ -660,15 +772,23 @@ input[type=password],input[type=text],textarea{background:#fff!important;border:
     const savedButton = $('useSavedMonsterBtn');
     if(savedButton){savedButton.disabled=!player||battleActive;savedButton.textContent=player?`図鑑の「${player.name}」でこの相手に挑戦`:'図鑑のモンスターで挑戦する';}
     const preview = $('drawingChallengePreview');
+    const empty = $('drawOpponentEmpty');
     if (preview) {
       preview.hidden = !pendingChallenge;
       preview.innerHTML = '';
-      const img = document.createElement('img'); img.src = item.image; img.alt = item.name;
-      const copy = document.createElement('div');
-      const name = document.createElement('b'); name.textContent = `今回の相手：${item.name}`;
-      const desc = document.createElement('p'); desc.textContent = `${item.element}属性 ／ ${item.species}。このモンスターに勝てそうな子を描いてね。`;
-      copy.append(name,desc); preview.append(img,copy);
+      if (pendingChallenge) {
+        const eyebrow = document.createElement('span'); eyebrow.className='opponent-card-kicker'; eyebrow.textContent='CURRENT OPPONENT';
+        const name = document.createElement('h3'); name.className='opponent-card-name'; name.textContent=item.name;
+        const art = document.createElement('div'); art.className='opponent-card-art';
+        const img = document.createElement('img'); img.src=item.image; img.alt=item.name; img.loading='eager'; art.appendChild(img);
+        const type = document.createElement('div'); type.className='opponent-card-type'; type.textContent=`${item.element}属性　／　${item.species}`;
+        const desc = document.createElement('p'); desc.className='opponent-card-description'; desc.textContent=item.title || `${item.element}の特徴を持つモンスター。`;
+        const special = document.createElement('div'); special.className='opponent-card-special'; special.innerHTML='<b>必殺技</b>';
+        const specialText = document.createElement('span'); specialText.textContent=item.special || '？？？'; special.appendChild(specialText);
+        preview.append(eyebrow,name,art,type,desc,special);
+      }
     }
+    if (empty) empty.hidden = !!pendingChallenge;
   }
 
 
@@ -911,32 +1031,122 @@ input[type=password],input[type=text],textarea{background:#fff!important;border:
     }
     ctx.putImageData(image, 0, 0); hasDrawing = true;
   }
+  function setDrawingTool(tool) {
+    drawingTool = tool;
+    erasing = tool === 'eraser';
+    fillMode = tool === 'fill';
+    document.querySelectorAll('.draw-tool[data-tool]').forEach(button => {
+      button.classList.toggle('active', button.dataset.tool === tool);
+      button.setAttribute('aria-pressed', button.dataset.tool === tool ? 'true' : 'false');
+    });
+  }
+  function syncDrawingColorControls() {
+    const normalized = /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : '#151A2A';
+    const r = parseInt(normalized.slice(1,3),16), g = parseInt(normalized.slice(3,5),16), b = parseInt(normalized.slice(5,7),16);
+    if ($('customColor')) $('customColor').value = normalized;
+    if ($('hexColor')) $('hexColor').value = normalized;
+    [['redRange',r],['greenRange',g],['blueRange',b]].forEach(([id,value])=>{if($(id))$(id).value=value;});
+    [['redValue',r],['greenValue',g],['blueValue',b]].forEach(([id,value])=>{if($(id))$(id).value=String(value);});
+    document.querySelectorAll('.color-dot').forEach(button=>button.classList.toggle('active',button.dataset.color.toUpperCase()===normalized));
+  }
+  function applyDrawingColor(value) {
+    if (!/^#[0-9a-f]{6}$/i.test(value)) return;
+    color = value.toLowerCase();
+    syncDrawingColorControls();
+    setDrawingTool('pen');
+  }
+  function drawShapePreview(x, y) {
+    if (!shapeStart || !shapeBaseImage) return;
+    ctx.putImageData(shapeBaseImage, 0, 0);
+    const left = Math.min(shapeStart.x, x), right = Math.max(shapeStart.x, x);
+    const top = Math.min(shapeStart.y, y), bottom = Math.max(shapeStart.y, y);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = color; ctx.lineWidth = brush; ctx.lineCap = 'square'; ctx.lineJoin = 'miter';
+    if (drawingTool === 'rectangle') {
+      ctx.strokeRect(left + .5, top + .5, Math.max(1,right-left), Math.max(1,bottom-top));
+    } else if (drawingTool === 'triangle') {
+      ctx.beginPath(); ctx.moveTo((left+right)/2, top); ctx.lineTo(right, bottom); ctx.lineTo(left, bottom); ctx.closePath(); ctx.stroke();
+    }
+  }
   function drawStart(event) {
-    event.preventDefault();hasDrawing=true;rememberCanvas();
-    const p=pointFromEvent(event);const x=Math.max(0,Math.min(canvas.width-1,Math.floor(p.x))),y=Math.max(0,Math.min(canvas.height-1,Math.floor(p.y)));
-    if(fillMode){floodFill(x,y,erasing?null:color);return;}
-    drawing=true;try{canvas.setPointerCapture(event.pointerId);}catch(_){}
-    ctx.globalCompositeOperation=erasing?'destination-out':'source-over';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.strokeStyle=color;ctx.lineWidth=brush;ctx.stroke();
+    event.preventDefault();
+    const p = pointFromEvent(event);
+    const x = Math.max(0, Math.min(canvas.width - 1, Math.floor(p.x)));
+    const y = Math.max(0, Math.min(canvas.height - 1, Math.floor(p.y)));
+    if (drawingTool === 'eyedropper') {
+      const pixel = ctx.getImageData(x,y,1,1).data;
+      if (pixel[3] > 0) applyDrawingColor('#' + [pixel[0],pixel[1],pixel[2]].map(v=>v.toString(16).padStart(2,'0')).join(''));
+      else setDrawingTool('pen');
+      return;
+    }
+    if (drawingTool === 'fill') {
+      floodFill(x,y,color);
+      rememberCanvas();
+      return;
+    }
+    drawing = true;
+    shapeStart = {x,y};
+    try { canvas.setPointerCapture(event.pointerId); } catch (_) {}
+    if (drawingTool === 'rectangle' || drawingTool === 'triangle') {
+      shapeBaseImage = ctx.getImageData(0,0,canvas.width,canvas.height);
+      drawShapePreview(x,y);
+      hasDrawing = true;
+      return;
+    }
+    ctx.globalCompositeOperation = drawingTool === 'eraser' ? 'destination-out' : 'source-over';
+    ctx.lineCap = 'square'; ctx.lineJoin = 'miter'; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+.01,y+.01);
+    ctx.strokeStyle = color; ctx.lineWidth = brush; ctx.stroke();
+    hasDrawing = true;
   }
   function drawMove(event) {
-    if(!drawing)return;event.preventDefault();const p=pointFromEvent(event);const x=Math.max(0,Math.min(canvas.width-1,Math.floor(p.x))),y=Math.max(0,Math.min(canvas.height-1,Math.floor(p.y)));ctx.globalCompositeOperation=erasing?'destination-out':'source-over';ctx.strokeStyle=color;ctx.lineWidth=brush;ctx.lineTo(x,y);ctx.stroke();
+    if (!drawing) return;
+    event.preventDefault();
+    const p = pointFromEvent(event);
+    const x = Math.max(0, Math.min(canvas.width - 1, Math.floor(p.x)));
+    const y = Math.max(0, Math.min(canvas.height - 1, Math.floor(p.y)));
+    if (drawingTool === 'rectangle' || drawingTool === 'triangle') {
+      drawShapePreview(x,y);
+      return;
+    }
+    ctx.globalCompositeOperation = drawingTool === 'eraser' ? 'destination-out' : 'source-over';
+    ctx.strokeStyle = color; ctx.lineWidth = brush; ctx.lineCap = 'square'; ctx.lineTo(x,y); ctx.stroke();
+    hasDrawing = true;
   }
-  function drawEnd() { drawing = false; ctx.beginPath(); ctx.globalCompositeOperation = 'source-over'; }
+  function drawEnd() {
+    if (drawing) {
+      drawing = false;
+      ctx.beginPath(); ctx.globalCompositeOperation = 'source-over';
+      rememberCanvas();
+    }
+    shapeStart = null; shapeBaseImage = null;
+  }
   canvas.addEventListener('pointerdown', drawStart);
   canvas.addEventListener('pointermove', drawMove);
   canvas.addEventListener('pointerup', drawEnd);
   canvas.addEventListener('pointercancel', drawEnd);
   canvas.addEventListener('lostpointercapture', drawEnd);
-  document.querySelectorAll('.color-dot').forEach(button => button.addEventListener('click', () => {
-    color = button.dataset.color; erasing = false; fillMode=false; $('eraserBtn').classList.remove('active'); $('fillBtn')?.classList.remove('active');
-    document.querySelectorAll('.color-dot').forEach(b => b.classList.toggle('active', b === button));
-  }));
-  $('eraserBtn').addEventListener('click', () => { erasing = !erasing; fillMode=false; $('fillBtn')?.classList.remove('active'); $('eraserBtn').classList.toggle('active', erasing); document.querySelectorAll('.color-dot').forEach(b => b.classList.remove('active')); });
-  $('fillBtn')?.addEventListener('click',()=>{fillMode=!fillMode;erasing=false;$('eraserBtn').classList.remove('active');$('fillBtn').classList.toggle('active',fillMode);});
-  $('brushSize').addEventListener('input', e => { brush = Number(e.target.value); $('brushValue').textContent = brush; });
-  $('clearCanvas').addEventListener('click', () => { initCanvas(); hasDrawing = false; setStatus('キャンバスを消去したよ。新しいモンスターを描こう。'); });
-  $('undoCanvas')?.addEventListener('click', undoCanvas); $('redoCanvas')?.addEventListener('click', redoCanvas);
-  $('customColor')?.addEventListener('input', e => { color=e.target.value; erasing=false; fillMode=false; $('eraserBtn').classList.remove('active'); $('fillBtn')?.classList.remove('active'); document.querySelectorAll('.color-dot').forEach(b=>b.classList.remove('active')); });
+
+  document.querySelectorAll('.color-dot').forEach(button => button.addEventListener('click', () => applyDrawingColor(button.dataset.color)));
+  document.querySelectorAll('.draw-tool[data-tool]').forEach(button => button.addEventListener('click', () => setDrawingTool(button.dataset.tool)));
+  $('undoCanvas')?.addEventListener('click', undoCanvas);
+  $('redoCanvas')?.addEventListener('click', redoCanvas);
+  $('brushSize').addEventListener('input', e => { brush = Number(e.target.value); $('brushValue').textContent = String(brush); });
+  $('clearCanvas').addEventListener('click', () => {
+    ctx.clearRect(0,0,canvas.width,canvas.height); ctx.globalCompositeOperation='source-over';
+    hasDrawing = false; rememberCanvas(); setStatus('キャンバスを消去したよ。新しいモンスターを描こう。');
+  });
+  $('customColor')?.addEventListener('input', e => { if(/^#[0-9a-f]{6}$/i.test(e.target.value)) applyDrawingColor(e.target.value); });
+  $('hexColor')?.addEventListener('change', e => {
+    let value=e.target.value.trim(); if(!value.startsWith('#'))value='#'+value;
+    if(/^#[0-9a-f]{6}$/i.test(value))applyDrawingColor(value);else syncDrawingColorControls();
+  });
+  function updateColorFromRgb() {
+    const r=Number($('redRange').value),g=Number($('greenRange').value),b=Number($('blueRange').value);
+    applyDrawingColor('#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join(''));
+  }
+  ['redRange','greenRange','blueRange'].forEach(id=>$(id)?.addEventListener('input',updateColorFromRgb));
+  syncDrawingColorControls();
+  setDrawingTool('pen');
 
   async function saveApiKey() {
     try {
@@ -1283,6 +1493,7 @@ input[type=password],input[type=text],textarea{background:#fff!important;border:
   });
 
   function showPage(page) {
+    document.body.classList.toggle('draw-mode', page === 'draw');
     const pages = {home:$('homePage'),draw:$('drawPage'),settings:$('settingsPage'),records:$('recordsPage'),team:$('teamPage'),tournament:$('tournamentPage'),code:$('codePage'),book:$('monsterBookPage'),select:$('enemySelectPage'),battle:$('battlePage')};
     Object.entries(pages).forEach(([key,node]) => {
       if (!node) return;
@@ -1310,7 +1521,8 @@ input[type=password],input[type=text],textarea{background:#fff!important;border:
     player = null;
     hasDrawing = false;
     initCanvas();
-    $('drawStatus').textContent = `${selectedEnemyTemplate.name}に勝てそうなモンスターを描いてね。鑑定後、AIがこの相手と直接対決させるよ。`;
+    $('drawStatus').textContent = `${selectedEnemyTemplate.name}に勝てそうなモンスターを描いてね。完成したらAIがこの相手と対決させるよ。`;
+    $('analyzeBtn').textContent = 'START BATTLE　→';
     updateEnemySelection();
     showPage('draw');
   });
@@ -1612,7 +1824,7 @@ input[type=password],input[type=text],textarea{background:#fff!important;border:
     if (!app) return;
     const drawPage = document.createElement('div');
     drawPage.id = 'drawPage'; drawPage.className = 'page-view standalone-page'; drawPage.hidden = true;
-    drawPage.innerHTML = '<div class="pixel-pagebar"><button class="pixel-back" id="backHomeFromDraw">← TITLE</button><span>DRAW YOUR MONSTER</span><b>01 / CREATE</b></div><div class="draw-challenge-preview" id="drawingChallengePreview" hidden></div>';
+    drawPage.innerHTML = '<div class="pixel-pagebar draw-pagebar"><button class="pixel-back" id="backHomeFromDraw">← GO BACK</button><span>DRAW YOUR MONSTER</span><b>01 / CREATE</b></div>'; 
     const create = $('create');
     if (create) { drawPage.appendChild(create); }
     const settingsPage = document.createElement('div');
@@ -1640,8 +1852,9 @@ input[type=password],input[type=text],textarea{background:#fff!important;border:
     if (previewPanel && challengePreview) previewPanel.prepend(challengePreview);
     const addHandler = (selector, fn) => { const el = $(selector); if (el) el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(); }); };
     addHandler('startDrawingBattle', () => { renderEnemyRoster(); updateEnemySelection(); showPage('select'); });
+    addHandler('openEnemySelectFromDraw', () => { renderEnemyRoster(); updateEnemySelection(); showPage('select'); });
     const drawTile = nav?.querySelector('.tile-create');
-    if (drawTile) drawTile.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); pendingChallenge=false; localBattleMode=false; localBattleStep=0; localDuelProfiles=[]; hasDrawing=false; initCanvas(); $('analyzeBtn').textContent='✦　Geminiでモンスターを鑑定する'; showPage('draw'); });
+    if (drawTile) drawTile.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); pendingChallenge=false; localBattleMode=false; localBattleStep=0; localDuelProfiles=[]; hasDrawing=false; initCanvas(); $('analyzeBtn').textContent='CREATE MONSTER　→'; updateEnemySelection(); showPage('draw'); });
     const battleTile = nav?.querySelector('.tile-battle');
     if (battleTile) battleTile.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); renderEnemyRoster(); showPage('select'); });
     const recordTile = nav?.querySelector('.tile-record');
