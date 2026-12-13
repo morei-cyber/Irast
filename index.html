@@ -213,6 +213,54 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
 .battle-arena .fighter small{display:block;margin-top:4px}
 @media(max-width:600px){.battle-arena .fighters{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:5px}.battle-arena .fighter{padding:9px 5px}.battle-arena .fighter-art{height:112px}.battle-arena .fighter h3{font-size:12px}.battle-arena .versus{font-size:16px}}
 </style>
+
+<style id="monsterBookStyles">
+.monster-book-page{max-width:1180px}
+.monster-book-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);gap:15px;align-items:start}
+.monster-book-shelf,.monster-detail-panel{padding:15px;min-width:0}
+.monster-book-shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.monster-book-shelf-head h3{margin:0;color:#756451;font-size:13px;letter-spacing:.11em}
+.monster-book-shelf-head p{margin:4px 0 0;color:#a29483;font-size:10px}
+.monster-book-shelf-head>b{flex:0 0 auto;padding:7px 11px;border-radius:999px;background:#f4ead8;color:#8a704b;font-size:11px}
+.monster-book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.monster-book-card{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;padding:9px;border:1.5px solid #e7ddcf;border-radius:14px;background:#fffdf8;color:#6b5f55;text-align:left;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}
+.monster-book-card:active{transform:scale(.98)}
+.monster-book-card.selected{border-color:#c6a36c;box-shadow:0 0 0 2px #e9d9bb,0 5px 12px #8e76551c;background:#fffaf0}
+.monster-book-thumb{display:grid;place-items:center;overflow:hidden;width:100%;aspect-ratio:1.12/1;border-radius:9px;background:#f4f0e8}
+.monster-book-thumb img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+.monster-book-thumb .fallback{font-size:42px}
+.monster-book-name{display:block;overflow:hidden;color:#665447;font-size:12px;font-weight:900;text-overflow:ellipsis;white-space:nowrap}
+.monster-book-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;color:#9c8d7b;font-size:9px}
+.monster-book-rank{padding:3px 6px;border-radius:6px;background:#f3ead9;color:#886b42;font-weight:900;white-space:nowrap}
+.monster-book-active{font-size:9px;color:#4c987b;font-weight:900}
+.monster-detail-panel{position:sticky;top:12px;min-height:360px}
+.monster-detail-empty{min-height:325px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;color:#938574}
+.monster-detail-empty-icon{font-size:48px;margin-bottom:10px}
+.monster-detail-empty b{font-size:14px;color:#756451}
+.monster-detail-empty p{max-width:250px;font-size:11px;line-height:1.8}
+.monster-detail-top{display:grid;grid-template-columns:minmax(110px,.75fr) minmax(0,1.25fr);gap:13px;align-items:start}
+.monster-detail-top .portrait{min-height:150px;border-color:#ded3c4;background:#f4f0e8}
+.monster-detail-top .portrait img{max-height:210px;object-fit:contain}
+.monster-detail-top .profile-info h3{color:#665447;font-size:22px;overflow-wrap:anywhere}
+.monster-detail-top .subtitle{color:#a0804f}
+.monster-detail-top .description{color:#837666;font-size:11px;margin:8px 0}
+.monster-detail-top .tag{color:#806e55;background:#f5eddf;border-color:#e6d9c4}
+.monster-detail-stat-title{margin:15px 0 7px;color:#a18c70;font-size:9px;font-weight:900;letter-spacing:.14em}
+.monster-detail-panel .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.monster-detail-panel .stat{min-width:0;padding:9px 5px;border:1px solid #e9dfd1;border-radius:10px;background:#fffaf2;text-align:center}
+.monster-detail-panel .stat label{display:block;color:#a18e79;font-size:9px}
+.monster-detail-panel .stat strong{display:block;margin-top:3px;color:#6f5940;font-size:18px}
+.monster-detail-panel .special{background:#f2ecfb;border-color:#ded0f2}
+.monster-detail-panel .special b{color:#756090}
+.monster-detail-panel .special span{color:#8e80a2}
+.monster-grade-note{margin:10px 0;color:#967d58;font-size:10px;font-weight:800}
+.monster-use-button{width:100%;margin-top:5px}
+.monster-use-button:disabled{opacity:.58;cursor:default}
+.match-report-section{margin-top:18px}
+@media(max-width:760px){.monster-book-layout{grid-template-columns:1fr}.monster-detail-panel{position:static;min-height:0}.monster-detail-empty{min-height:210px}}
+@media(max-width:430px){.monster-book-shelf,.monster-detail-panel{padding:10px}.monster-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.monster-book-card{padding:7px}.monster-detail-top{grid-template-columns:105px minmax(0,1fr);gap:9px}.monster-detail-top .portrait{min-height:120px}.monster-detail-top .profile-info h3{font-size:18px}}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -229,7 +277,7 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
 <div class="hub-menu-head"><div><span class="hub-kicker">YOUR LITTLE MONSTER WORLD</span><h2>なにしてあそぶ？</h2></div><span class="hub-stamp">PLAY!</span></div>
 <nav class="hub-nav">
 <a class="hub-tile tile-create" href="#create"><span class="hub-tile-icon">✏️</span><span class="hub-tile-title">モンスターをつくる</span><small>DRAW &amp; CREATE</small><span class="hub-tile-arrow">→</span></a>
-<a class="hub-tile tile-monster" href="#profile"><span class="hub-tile-icon">🐣</span><span class="hub-tile-title">うまれたモンスター</span><small>MY MONSTER</small><span class="hub-tile-arrow">→</span></a>
+<a class="hub-tile tile-monster" href="#monsterBookPage" id="openMonsterBook"><span class="hub-tile-icon">📚</span><span class="hub-tile-title">モンスター図鑑</span><small>MONSTER BOOK</small><span class="hub-tile-arrow">→</span></a>
 <a class="hub-tile tile-battle" href="#battleEntry"><span class="hub-tile-icon">⚔️</span><span class="hub-tile-title">バトルをみる</span><small>AUTO ARENA</small><span class="hub-tile-arrow">→</span></a>
 <a class="hub-tile tile-record" href="#record"><span class="hub-tile-icon">📒</span><span class="hub-tile-title">ぼうけんのきろく</span><small>ADVENTURE LOG</small><span class="hub-tile-arrow">→</span></a>
 </nav><p class="hub-caption">🌱 まずは絵を描いて、きみだけの相棒をうみだそう。</p></section>
@@ -285,22 +333,6 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
 </aside>
 </div>
 </section>
-<section class="section" id="profile">
-<div class="section-head"><div><h2>🐣 うまれたモンスター</h2><p>どんな子になったか見てみよう</p></div><span class="step">たんじょう</span></div>
-<div class="panel profile-layout">
-<div class="portrait" id="portrait"><div class="placeholder">❔</div></div>
-<div class="profile-info">
-<div class="subtitle" id="monsterEpithet">MONSTER NOT CREATED</div>
-<h3 id="monsterName">まだモンスターはいない</h3>
-<div class="tags" id="monsterTags"><span class="tag">鑑定待ち</span></div>
-<p class="description" id="monsterDescription">キャンバスに絵を描いて、Geminiで鑑定しよう。</p>
-<div class="stats" id="monsterStats">
-<div class="stat"><label>ATTACK</label><strong>---</strong></div><div class="stat"><label>DEFENSE</label><strong>---</strong></div><div class="stat"><label>SPEED</label><strong>---</strong></div>
-</div>
-<div class="special"><b id="specialName">必殺技：？？？</b><span id="specialDesc">鑑定すると必殺技が決まる。</span></div>
-</div>
-</div>
-</section>
 <section class="section" id="battleEntry">
 <div class="section-head"><div><h2>🎬 かんせんバトル</h2><p>相手を選んだら、あとはモンスターたちにおまかせ。</p></div><span class="step">じどうバトル</span></div>
 <div class="panel battle-entry-card">
@@ -320,6 +352,35 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
 </section>
 <footer class="footer">DRAW MONSTER ARENA　/　君の絵が、君だけの伝説になる。<br/>Gemini APIを利用するにはインターネット接続と有効なAPIキーが必要です。<br/><span id="storageState">保存：確認中…</span></footer>
 </div>
+<section class="page-view standalone-page monster-book-page" hidden="" id="monsterBookPage">
+  <div class="page-toolbar"><button class="minor-btn" id="backHomeFromBook">← ホームにもどる</button><span>MONSTER ENCYCLOPEDIA</span></div>
+  <header class="standalone-heading"><span class="eyebrow">YOUR MONSTER COLLECTION</span><h2>うまれたモンスター図鑑</h2><p>これまでに生まれたモンスターが並ぶよ。カードをタップすると詳しい情報が見られるよ。</p></header>
+  <div class="monster-book-layout">
+    <section class="panel monster-book-shelf">
+      <div class="monster-book-shelf-head"><div><h3>MY COLLECTION</h3><p>きみが生み出した仲間たち</p></div><b id="monsterBookCount">0体</b></div>
+      <div class="monster-book-grid" id="monsterBookGrid"><div class="empty">まだモンスターはいないよ。まずは絵を描いて誕生させよう！</div></div>
+    </section>
+    <aside class="panel monster-detail-panel">
+      <div class="monster-detail-empty" id="monsterDetailEmpty"><div class="monster-detail-empty-icon">🐣</div><b>モンスターを選んでね</b><p>図鑑のカードをタップすると、ここに詳細なプロフィールが表示されるよ。</p></div>
+      <div id="monsterDetailContent" hidden>
+        <div class="monster-detail-top">
+          <div class="portrait" id="portrait"><div class="placeholder">❔</div></div>
+          <div class="profile-info">
+            <div class="subtitle" id="monsterEpithet">MONSTER NOT CREATED</div>
+            <h3 id="monsterName">まだモンスターはいない</h3>
+            <div class="tags" id="monsterTags"></div>
+            <p class="description" id="monsterDescription"></p>
+          </div>
+        </div>
+        <div class="monster-detail-stat-title">ABILITY DATA</div>
+        <div class="stats" id="monsterStats"></div>
+        <div class="special"><b id="specialName">必殺技：？？？</b><span id="specialDesc"></span></div>
+        <div class="monster-grade-note" id="monsterGrade">バトル評価：未評価</div>
+        <button class="action-btn gold big-btn monster-use-button" id="useMonsterForBattle" type="button">このモンスターでバトルする</button>
+      </div>
+    </aside>
+  </div>
+</section>
 <section class="page-view standalone-page" hidden="" id="enemySelectPage">
 <div class="page-toolbar"><button class="minor-btn" id="backHomeFromSelect">← ホームにもどる</button><span>STEP 1 / 2</span></div>
 <header class="standalone-heading"><span class="eyebrow">WHO WILL YOU FACE?</span><h2>対戦相手をえらぼう！</h2><p>好きな相手を1体タップしてね。相手によって戦い方も変わるよ。</p></header>
@@ -345,7 +406,7 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
   </video>
     <div class="blue-slime-victory-caption" id="blueSlimeVictoryCaption" hidden></div>
   </div>
-  <div class="cinema-foot"><span id="cinemaPatternInfo">勝敗が決まると動画が表示されます。動画はどの結果でも共通です。</span><button class="minor-btn" id="replayMovie" type="button" disabled>▶ 動画を再生</button></div>
+  <div class="cinema-foot"><span id="cinemaPatternInfo">試合終了後に結果ムービーを再生します。</span><button class="minor-btn" id="replayMovie" type="button" disabled>▶ 動画を再生</button></div>
 </div>
 <div class="fighters">
 <div class="fighter">
@@ -363,12 +424,9 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
 
 <button class="action-btn gold big-btn" disabled="" id="startBattleBtn">もう一度この相手とバトル</button>
 </div>
-<section class="section" id="battlelog">
-<div class="section-head"><div><h2>📒 バトルのきろく</h2><p>どんな戦いだったか、あとから読み返せるよ</p></div><span class="step">にっき</span></div>
-<div class="log-panel">
-<div class="panel"><div class="section-head"><div><h2 style="font-size:13px">⚔ 戦闘ログ</h2><p>行動・ダメージ・勝敗を記録</p></div></div><div class="log-list" id="battleLog"><div class="empty">まだ戦闘ログはありません。バトルを始めよう！</div></div></div>
-<div class="panel"><div class="report" id="aiReport"><div class="label">📖 Geminiのバトルにっき</div><h3>次の戦いを待っている…</h3><p>試合が終わるとGeminiが名勝負を振り返り、ハイライトを作成する。</p></div></div>
-</div>
+<section class="section match-report-section">
+  <div class="section-head"><div><h2>🏅 試合後の評価・ふりかえり</h2><p>勝負の結果と、描いたモンスターの実力を文章でまとめるよ。</p></div><span class="step">RESULT</span></div>
+  <div class="panel"><div class="report" id="matchReport"><div class="label">🏅 MATCH REPORT</div><h3>次の試合を待っている…</h3><p>試合が終わると評価と振り返りが表示されるよ。</p></div></div>
 </section>
 </section>
 </div>
@@ -391,7 +449,8 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
   const defaultStats = { hp: 96, attack: 15, defense: 9, speed: 9 };
   let drawing = false, hasDrawing = false, color = '#151a2a', brush = 11, erasing = false;
   let player = null, enemy = null, battle = null, battleActive = false, battleOver = false;
-  let currentLogs = [], matchTurn = 0, playerGuard = false, enemyGuard = false;
+  let monsters = [], selectedBookMonster = null;
+  let matchTurn = 0, playerGuard = false, enemyGuard = false;
   let records = { wins: 0, losses: 0, draws: 0, history: [] };
   let cinemaPlaying = false;
 
@@ -529,7 +588,17 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
       if (data && typeof data === 'object') {
         records = { ...records, ...(data.records || {}) };
         if (!Array.isArray(records.history)) records.history = [];
-        player = data.player || null;
+        monsters = Array.isArray(data.monsters) ? data.monsters.filter(item => item && typeof item === 'object') : [];
+        monsters.forEach(ensureMonsterIdentity);
+        const storedPlayer = data.player || null;
+        if (storedPlayer && typeof storedPlayer === 'object') {
+          ensureMonsterIdentity(storedPlayer);
+          player = monsters.find(item => item.id === storedPlayer.id) || null;
+          if (!player) { player = storedPlayer; monsters.unshift(player); }
+        } else {
+          player = monsters[0] || null;
+        }
+        selectedBookMonster = player || monsters[0] || null;
       }
     } catch (error) {
       console.warn('セーブデータを読み込めません', error);
@@ -553,10 +622,11 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     }
     renderRecords();
     if (player) renderPlayer();
+    renderMonsterBook();
   }
   async function saveState() {
     try {
-      const backend = await persistentSet(STORAGE_KEY, JSON.stringify({ records, player }));
+      const backend = await persistentSet(STORAGE_KEY, JSON.stringify({ records, player, monsters }));
       const status = $('storageState');
       if (status) status.textContent = `保存：${backend}`;
     } catch (error) {
@@ -674,12 +744,6 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     },
     required:['name','epithet','species','element','description','traits','special_name','special_description','stats']
   };
-  const reportSchema = {
-    type:'object',properties:{
-      headline:{type:'string'},summary:{type:'string'},highlights:{type:'array',items:{type:'string'}},quote:{type:'string'}
-    },required:['headline','summary','highlights','quote']
-  };
-
   function extractOutputText(response) {
     const parts = response?.candidates?.[0]?.content?.parts || [];
     return parts.filter(part => typeof part.text === 'string').map(part => part.text).join('\n').trim();
@@ -758,30 +822,108 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     target.innerHTML = '';
     list.forEach(text => { const tag = document.createElement('span'); tag.className='tag'; tag.textContent=text; target.appendChild(tag); });
   }
+  function ensureMonsterIdentity(monster) {
+    if (!monster.id) monster.id = `monster-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+    if (!monster.createdAt) monster.createdAt = new Date().toISOString();
+    if (!Array.isArray(monster.traits)) monster.traits = [];
+    monster.stats = monster.stats || {hp:96,attack:15,defense:9,speed:9};
+    return monster;
+  }
+
   function renderPlayer() {
     if (!player) return;
-    $('portrait').innerHTML = '';
-    if (player.image) { const img = document.createElement('img'); img.src=player.image; img.alt='描いたモンスター'; $('portrait').appendChild(img); }
-    else $('portrait').textContent = '👾';
-    $('monsterEpithet').textContent = player.epithet + '　/　' + player.element;
-    $('monsterName').textContent = player.name;
-    renderTags([player.species, player.element, ...player.traits], $('monsterTags'));
-    $('monsterDescription').textContent = player.description;
-    $('monsterStats').innerHTML = '';
-    [['ATTACK',player.stats.attack],['DEFENSE',player.stats.defense],['SPEED',player.stats.speed]].forEach(([label,value]) => {
-      const box=document.createElement('div');box.className='stat';const l=document.createElement('label');l.textContent=label;const v=document.createElement('strong');v.textContent=value;box.append(l,v);$('monsterStats').appendChild(box);
-    });
-    $('specialName').textContent = '必殺技：' + player.specialName;
-    $('specialDesc').textContent = player.specialDescription;
-    $('playerBattleArt').innerHTML = '';
-    if (player.image) { const img=document.createElement('img'); img.src=player.image; img.alt=player.name; $('playerBattleArt').appendChild(img); }
-    else $('playerBattleArt').textContent='👾';
-    $('playerBattleName').textContent=player.name;
-    $('openEnemySelect').disabled = false;
-    $('watchBattleBtn').disabled = false;
+    const art = $('playerBattleArt');
+    if (art) {
+      art.innerHTML = '';
+      if (player.image) { const img=document.createElement('img'); img.src=player.image; img.alt=player.name; art.appendChild(img); }
+      else art.textContent='👾';
+    }
+    if ($('playerBattleName')) $('playerBattleName').textContent=player.name;
+    if ($('openEnemySelect')) $('openEnemySelect').disabled = false;
+    if ($('watchBattleBtn')) $('watchBattleBtn').disabled = false;
     updateEnemySelection();
-    $('drawStatus').textContent = '鑑定完了！ ' + player.name + ' が誕生したよ。敵を選んで観戦バトルへ進めるよ。';
+    if ($('drawStatus')) $('drawStatus').textContent = '鑑定完了！ ' + player.name + ' が誕生したよ。図鑑から仲間を選んでバトルに出せるよ。';
   }
+
+  function renderMonsterDetail(monster) {
+    const empty=$('monsterDetailEmpty'), content=$('monsterDetailContent');
+    if (!monster) {
+      if(empty) empty.hidden=false;
+      if(content) content.hidden=true;
+      selectedBookMonster=null;
+      return;
+    }
+    ensureMonsterIdentity(monster);
+    selectedBookMonster=monster;
+    if(empty) empty.hidden=true;
+    if(content) content.hidden=false;
+    const portrait=$('portrait'); portrait.innerHTML='';
+    if(monster.image){const img=document.createElement('img');img.src=monster.image;img.alt=monster.name||'描いたモンスター';portrait.appendChild(img);}
+    else portrait.textContent='👾';
+    $('monsterEpithet').textContent=(monster.epithet||'目覚めた未知の存在')+'　/　'+(monster.element||'無属性');
+    $('monsterName').textContent=monster.name||'なぞのモンスター';
+    renderTags([monster.species||'未確認種',monster.element||'無属性',...(monster.traits||[])],$('monsterTags'));
+    $('monsterDescription').textContent=monster.description||'まだ詳しい説明はありません。';
+    $('monsterStats').innerHTML='';
+    [['ATTACK','攻撃',monster.stats.attack],['DEFENSE','守備',monster.stats.defense],['SPEED','速さ',monster.stats.speed]].forEach(([label,jp,value])=>{
+      const box=document.createElement('div');box.className='stat';
+      const l=document.createElement('label');l.textContent=jp+' / '+label;
+      const v=document.createElement('strong');v.textContent=Number.isFinite(Number(value))?String(value):'—';
+      box.append(l,v);$('monsterStats').appendChild(box);
+    });
+    $('specialName').textContent='必殺技：'+(monster.specialName||'？？？');
+    $('specialDesc').textContent=monster.specialDescription||'必殺技の説明はまだありません。';
+    $('monsterGrade').textContent=monster.lastGrade ? `直近のバトル評価：${monster.lastGrade}ランク（${monster.lastGradeScore||'—'}点）` : 'バトル評価：まだ対戦していません';
+    const useButton=$('useMonsterForBattle');
+    const active=!!(player && player.id===monster.id);
+    useButton.disabled=active;
+    useButton.textContent=active?'✓ 現在バトルに使用中':'このモンスターでバトルする';
+  }
+
+  function renderMonsterBook() {
+    const root=$('monsterBookGrid');
+    if(!root) return;
+    const count=$('monsterBookCount');
+    if(count) count.textContent=`${monsters.length}体`;
+    root.innerHTML='';
+    if(!monsters.length){
+      const empty=document.createElement('div');empty.className='empty';empty.textContent='まだモンスターはいないよ。まずは絵を描いて誕生させよう！';root.appendChild(empty);
+      renderMonsterDetail(null);return;
+    }
+    monsters.forEach(monster=>{
+      ensureMonsterIdentity(monster);
+      const card=document.createElement('button');card.type='button';card.className='monster-book-card';card.dataset.monsterId=monster.id;
+      card.classList.toggle('selected',!!(selectedBookMonster && selectedBookMonster.id===monster.id));
+      const thumb=document.createElement('span');thumb.className='monster-book-thumb';
+      if(monster.image){const img=document.createElement('img');img.src=monster.image;img.alt=monster.name||'モンスター';img.loading='lazy';thumb.appendChild(img);}
+      else{const fallback=document.createElement('span');fallback.className='fallback';fallback.textContent='👾';thumb.appendChild(fallback);}
+      const name=document.createElement('span');name.className='monster-book-name';name.textContent=monster.name||'なぞのモンスター';
+      const meta=document.createElement('span');meta.className='monster-book-meta';
+      const element=document.createElement('span');element.textContent=monster.element||'無属性';
+      const rank=document.createElement('span');rank.className='monster-book-rank';rank.textContent=monster.lastGrade||'未評価';
+      meta.append(element,rank);
+      card.append(thumb,name,meta);
+      if(player && player.id===monster.id){const active=document.createElement('span');active.className='monster-book-active';active.textContent='● バトル使用中';card.appendChild(active);}
+      card.addEventListener('click',()=>{
+        selectedBookMonster=monster;
+        root.querySelectorAll('.monster-book-card').forEach(node=>node.classList.toggle('selected',node.dataset.monsterId===monster.id));
+        renderMonsterDetail(monster);
+      });
+      root.appendChild(card);
+    });
+    if(!selectedBookMonster || !monsters.some(item=>item.id===selectedBookMonster.id)) selectedBookMonster=player||monsters[0];
+    if(selectedBookMonster) renderMonsterDetail(selectedBookMonster);
+  }
+
+  $('useMonsterForBattle').addEventListener('click', async () => {
+    if(!selectedBookMonster) return;
+    player=selectedBookMonster;
+    renderPlayer();
+    renderMonsterBook();
+    renderMonsterDetail(player);
+    await saveState();
+    setStatus(`${player.name} を今回のバトルメンバーに選んだよ。`,false);
+  });
 
   $('analyzeBtn').addEventListener('click', async () => {
     if (!hasDrawing) { setStatus('まずキャンバスにモンスターを描いてね。', true); return; }
@@ -793,9 +935,14 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
       const imageBase64=imageUrl.split(',')[1];
       const prompt = 'あなたはオリジナル対戦ゲームのモンスターデザイナーです。添付された手描き画像をよく見て、その絵そのものを尊重し、見た目に基づく独創的なモンスター設定を日本語で作成してください。絵の上手さを評価せず、描かれていない細部を断定しすぎないでください。名前は覚えやすくかっこよく、特徴は具体的に。能力値はゲームで公平に使います。HPは80〜120、attackは10〜22、defenseとspeedは5〜16の整数にしてください。各能力を均等にせず、見た目に合う個性を持たせてください。descriptionは2文以内、traitsは2〜4個。elementは炎、水、風、雷、土、光、闇、無のいずれか。必殺技の名前と短い説明も付けてください。';
       const raw=await callGemini([{type:'text',text:prompt},{type:'image',data:imageBase64,mime_type:'image/png'}],profileSchema);
-      player=normalizeProfile(raw,imageUrl); renderPlayer(); saveState(); setApiState('接続OK',true);
-      setStatus('鑑定完了！ '+player.name+' が誕生したよ。');
-      $('profile').scrollIntoView({behavior:'smooth',block:'start'});
+      player=normalizeProfile(raw,imageUrl);
+      ensureMonsterIdentity(player);
+      monsters.unshift(player);
+      selectedBookMonster=player;
+      renderPlayer(); renderMonsterBook(); renderMonsterDetail(player);
+      await saveState(); setApiState('接続OK',true);
+      setStatus('鑑定完了！ '+player.name+' が図鑑に登録されたよ。');
+      showPage('book');
     } catch (error) { setStatus(error.message,true); setApiState('エラー'); }
     finally { button.disabled=false; button.textContent='✦　Geminiでモンスターを鑑定する'; }
   });
@@ -832,7 +979,7 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     video.playsInline = true;
     video.controls = true;
     if (caption) {
-      caption.textContent = `今回の対戦ハイライト　／　${safeText(player?.name,'君のモンスター',24)} VS ${safeText(enemy?.name,'相手モンスター',24)}`;
+      caption.textContent = `試合結果ムービー　／　${safeText(player?.name,'君のモンスター',24)} VS ${safeText(enemy?.name,'相手モンスター',24)}`;
       caption.hidden = false;
     }
     try { video.currentTime = 0; } catch (_) {}
@@ -876,13 +1023,19 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
   });
 
   function showPage(page) {
-    const pages = {home:$('homePage'),select:$('enemySelectPage'),battle:$('battlePage')};
+    const pages = {home:$('homePage'),book:$('monsterBookPage'),select:$('enemySelectPage'),battle:$('battlePage')};
     Object.entries(pages).forEach(([key,node]) => {
       node.classList.toggle('active', key === page);
       node.hidden = key !== page;
     });
     window.scrollTo(0, 0);
   }
+  $('openMonsterBook').addEventListener('click', (event) => {
+    event.preventDefault();
+    renderMonsterBook();
+    showPage('book');
+  });
+  $('backHomeFromBook').addEventListener('click', () => showPage('home'));
   $('openEnemySelect').addEventListener('click', () => {
     if (!player) { setStatus('先にモンスターを鑑定してね。', true); return; }
     renderEnemyRoster(); updateEnemySelection(); showPage('select');
@@ -897,17 +1050,8 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     const scale = 1 + Math.min(records.wins, 12) * 0.035;
     return {...base, stats:{hp:Math.round(base.hp*scale),attack:Math.round(base.attack*scale),defense:Math.round(base.defense*(0.9+scale*.1)),speed:base.speed},maxHp:Math.round(base.hp*scale)};
   }
-  function addLog(text,type='') {
-    const entry={text,type,time:new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
-    currentLogs.push(entry);
-    const container=$('battleLog');
-    if (container.querySelector('.empty')) container.innerHTML='';
-    const line=document.createElement('div');line.className='log-line '+type;
-    const time=document.createElement('span');time.className='time';time.textContent=entry.time;
-    const body=document.createElement('span');body.textContent=text;line.append(time,body);container.appendChild(line);
-    while(container.children.length>60) container.removeChild(container.firstChild);
-    container.scrollTop=container.scrollHeight;
-  }
+  function addLog(_text,_type='') { /* turn-by-turn battle log removed by design */ }
+
   function updateBattleUI() {
     if (!battle) return;
     // HP and special gauges are intentionally hidden; their values still drive the battle internally.
@@ -924,9 +1068,8 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
       playerEnergy:12, enemyEnergy:12, playerGuard:false, enemyGuard:false,
       metrics:{playerDamage:0,enemyDamage:0,playerCrits:0,enemyCrits:0,playerSpecials:0,enemySpecials:0,playerDodges:0,enemyDodges:0,guards:0,charges:0}
     };
-    battleActive = true; battleOver = false; matchTurn = 0; currentLogs = [];
-    $('battleLog').innerHTML = '';
-    $('aiReport').innerHTML = '<div class="label">📖 試合後の振り返り</div><h3>試合データを集めているよ…</h3><p>勝負が終わると、モンスターのC〜Z評価と文章レポートを表示するよ。</p>';
+    battleActive = true; battleOver = false; matchTurn = 0;
+    $('matchReport').innerHTML = '<div class="label">🏅 MATCH REPORT</div><h3>試合データを集めているよ…</h3><p>勝負が終わると、評価と振り返りを表示するよ。</p>';
     const enemyArt = $('enemyBattleArt'); enemyArt.innerHTML = '';
     if (enemy.image) { const img = document.createElement('img'); img.src = enemy.image; img.alt = enemy.name; enemyArt.appendChild(img); }
     else enemyArt.textContent = enemy.emoji || '👾';
@@ -1114,14 +1257,13 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
 
     const evaluation = gradeDrawnMonster(result);
     const recap = buildPostMatchStory(result, evaluation);
+    player.lastGrade=evaluation.grade;
+    player.lastGradeScore=evaluation.score;
+    player.lastBattleResult=result;
     const metrics = {...(battle.metrics || {})};
     records.history.unshift({
-      date:new Date().toLocaleString('ja-JP'), result, player:player.name, enemy:enemy.name, turns:matchTurn,
-      playerHp:Math.max(0,Math.round(battle.playerHp)), enemyHp:Math.max(0,Math.round(battle.enemyHp)),
-      playerDamage:metrics.playerDamage || 0, enemyDamage:metrics.enemyDamage || 0,
-      playerCrits:metrics.playerCrits || 0, enemyCrits:metrics.enemyCrits || 0,
-      playerSpecials:metrics.playerSpecials || 0, enemySpecials:metrics.enemySpecials || 0,
-      grade:evaluation.grade, gradeScore:evaluation.score, recap:recap.summary
+      date:new Date().toLocaleString('ja-JP'), result, player:player.name, enemy:enemy.name,
+      grade:evaluation.grade, gradeScore:evaluation.score
     });
     records.history = records.history.slice(0, 20);
 
@@ -1130,56 +1272,32 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     banner.className = 'result-banner show ' + (result === 'loss' ? 'lose' : result);
     $('startBattleBtn').disabled = false; $('startBattleBtn').textContent = 'もう一度この相手とバトル';
     $('backToEnemySelect').disabled = false;
-    updateBattleUI(); saveState(); renderRecords();
+    updateBattleUI(); renderMonsterBook(); renderMonsterDetail(player); saveState(); renderRecords();
     await playResultMovie();
     await generateBattleReport(result, winner, evaluation, recap);
   }
 
   async function generateBattleReport(result, winner, evaluation, recap) {
-    const report = $('aiReport');
-    report.innerHTML = '';
-    const label = document.createElement('div'); label.className = 'label'; label.textContent = '🏅 描いたモンスターの戦闘評価'; report.appendChild(label);
-    const gradeHead = document.createElement('div'); gradeHead.className = 'battle-assessment-head';
-    const grade = document.createElement('div'); grade.className = 'battle-grade'; grade.textContent = evaluation.grade;
-    const meta = document.createElement('div'); meta.className = 'battle-grade-meta';
-    const strong = document.createElement('strong'); strong.textContent = `${player.name} ／ ${evaluation.grade}ランク`;
-    const small = document.createElement('span'); small.textContent = `${evaluation.score} / 100点　・　${evaluation.verdict}`;
-    meta.append(strong,small); gradeHead.append(grade,meta); report.appendChild(gradeHead);
-
-    const card = document.createElement('section'); card.className = 'battle-assessment';
-    const note = document.createElement('p'); note.textContent = '評価対象は描いたモンスター。絵の上手さではなく、鑑定された能力値と今回の実戦結果から算出しています。Cが基礎ランク、Zが最高ランクです。'; card.appendChild(note);
-    const stats = document.createElement('div'); stats.className = 'battle-stat-line';
+    const report=$('matchReport');
+    if(!report) return;
+    report.innerHTML='';
+    const label=document.createElement('div');label.className='label';label.textContent='🏅 描いたモンスターの戦闘評価';report.appendChild(label);
+    const gradeHead=document.createElement('div');gradeHead.className='battle-assessment-head';
+    const grade=document.createElement('div');grade.className='battle-grade';grade.textContent=evaluation.grade;
+    const meta=document.createElement('div');meta.className='battle-grade-meta';
+    const strong=document.createElement('strong');strong.textContent=`${player.name} ／ ${evaluation.grade}ランク`;
+    const small=document.createElement('span');small.textContent=`${evaluation.score} / 100点　・　${evaluation.verdict}`;
+    meta.append(strong,small);gradeHead.append(grade,meta);report.appendChild(gradeHead);
+    const card=document.createElement('section');card.className='battle-assessment';
+    const note=document.createElement('p');note.textContent='評価対象は描いたモンスター。絵の上手さではなく、鑑定された能力値と今回の勝負結果から算出しています。Cが基礎ランク、Zが最高ランクです。';card.appendChild(note);
+    const stats=document.createElement('div');stats.className='battle-stat-line';
     [['攻撃',player.stats.attack],['守備',player.stats.defense],['速さ',player.stats.speed]].forEach(([name,value])=>{const chip=document.createElement('span');chip.textContent=`${name} ${value}`;stats.appendChild(chip);});
     card.appendChild(stats);
-    const recapTitle = document.createElement('h3'); recapTitle.textContent = '⚔️ 試合後の振り返り'; card.appendChild(recapTitle);
-    [[ '試合の流れ', recap.opening + ' ' + recap.battleFlow ],[ '決め手と攻防', recap.specials + ' ' + recap.ending ],[ 'モンスター分析', recap.analysis ],[ '次の課題', recap.advice ]].forEach(([heading,body])=>{
-      const h=document.createElement('p'); const b=document.createElement('b'); b.textContent=heading+'：'; h.append(b,document.createTextNode(body)); card.appendChild(h);
+    const recapTitle=document.createElement('h3');recapTitle.textContent='⚔️ 試合後の振り返り';card.appendChild(recapTitle);
+    [[ '試合の流れ',recap.opening+' '+recap.battleFlow ],[ '決め手と攻防',recap.specials+' '+recap.ending ],[ 'モンスター分析',recap.analysis ],[ '次の課題',recap.advice ]].forEach(([heading,body])=>{
+      const p=document.createElement('p');const b=document.createElement('b');b.textContent=heading+'：';p.append(b,document.createTextNode(body));card.appendChild(p);
     });
     report.appendChild(card);
-
-    // Gemini is optional: deterministic evaluation and the written match recap remain visible without it.
-    if (!getApiKey()) {
-      const local = document.createElement('p'); local.className='battle-ai-extra'; local.textContent='Geminiの追加コメントは未使用。上の評価と振り返りはゲーム内データから作成しています。'; report.appendChild(local);
-      return;
-    }
-    const extra = document.createElement('div'); extra.className='battle-ai-extra';
-    const loading = document.createElement('p'); loading.textContent='Geminiが試合の見どころを追加分析中…'; extra.appendChild(loading); report.appendChild(extra);
-    const logText = currentLogs.slice(-18).map((entry,i)=>`${i+1}. ${entry.text}`).join('\n');
-    const m = battle?.metrics || {};
-    const prompt = `あなたは対戦ゲームの熱い実況解説者です。以下の確定情報だけを使って、日本語の短い追加コメントを書いてください。勝敗・ランク・数値・技の使用回数を変更したり、新しい出来事を創作したりしてはいけません。絵の上手さを評価せず、モンスターの実戦性能を説明します。\nプレイヤー：${player.name}\n敵：${enemy.name}\n確定結果：${winner}（${result==='win'?'プレイヤー勝利':result==='loss'?'敵の勝利':'引き分け'}）\n描いたモンスターの評価：${evaluation.grade}ランク、${evaluation.score}/100点（Cが基礎、Zが最高）\n能力：攻撃${player.stats.attack} 守備${player.stats.defense} 速さ${player.stats.speed}\nプレイヤー与ダメージ：${m.playerDamage||0}、敵与ダメージ：${m.enemyDamage||0}\n必殺技：プレイヤー${m.playerSpecials||0}回、敵${m.enemySpecials||0}回。クリティカル：プレイヤー${m.playerCrits||0}回、敵${m.enemyCrits||0}回\n戦闘ログ：\n${logText}\nheadlineは短い見出し、summaryは2文以内、highlightsはログで裏付けられる見どころを2〜3個、quoteは実況者の一言。`;
-    try {
-      const data = await callGemini([{type:'text',text:prompt}],reportSchema);
-      extra.innerHTML = '';
-      const heading = document.createElement('h4'); heading.textContent = '✨ Geminiの追加解説'; extra.appendChild(heading);
-      const title = document.createElement('p'); const bold = document.createElement('b'); bold.textContent = safeText(data.headline,'試合の見どころ',40); title.appendChild(bold); extra.appendChild(title);
-      const summary = document.createElement('p'); summary.textContent = safeText(data.summary,'最後まで競り合う試合だった。',180); extra.appendChild(summary);
-      if (Array.isArray(data.highlights)) { const ul=document.createElement('ul'); data.highlights.slice(0,3).forEach(item=>{const li=document.createElement('li');li.textContent=safeText(item,'印象的な一手',90);ul.appendChild(li);});extra.appendChild(ul); }
-      const quote = document.createElement('p'); quote.textContent = '「'+safeText(data.quote,'これがアリーナの勝負！',90)+'」'; extra.appendChild(quote);
-      setApiState('接続OK',true);
-    } catch (error) {
-      extra.innerHTML = '';
-      const fallback = document.createElement('p'); fallback.textContent = 'Geminiの追加コメントは取得できなかったけれど、C〜Z評価と試合後の振り返りは表示できています。'; extra.appendChild(fallback);
-    }
   }
 
   function renderRecords(){
@@ -1194,7 +1312,7 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
       const title=document.createElement('b');title.textContent=`${item.player||'PLAYER'} vs ${item.enemy||'ENEMY'}`;
       const date=document.createElement('small');date.style.color='#7185a8';date.textContent=` ／ ${item.date||''}`;
       const detail=document.createElement('small');detail.style.cssText='display:block;color:#91a4c4;font-size:9px;margin-top:4px';
-      detail.textContent=`TURN ${item.turns||'-'} ・ 与ダメージ ${item.playerDamage??'-'} / 被ダメージ ${item.enemyDamage??'-'} ・ 評価 ${item.grade||'—'} (${item.gradeScore??'—'}点) ・ CRIT ${item.playerCrits??0}`;
+      detail.textContent=item.grade ? `モンスター評価 ${item.grade}ランク（${item.gradeScore??'—'}点）` : '対戦結果';
       left.append(title,date,detail);
       const right=document.createElement('b');right.className=item.result==='win'?'w':item.result==='loss'?'l':'d';right.textContent=item.result==='win'?'WIN':item.result==='loss'?'LOSE':'DRAW';row.append(left,right);list.appendChild(row);
     });
@@ -1204,10 +1322,10 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     records={wins:0,losses:0,draws:0,history:[]};saveState();renderRecords();
   });
 
-  initCanvas(); renderEnemyRoster(); showPage('home'); void loadState();
+  initCanvas(); renderEnemyRoster(); renderMonsterBook(); showPage('home'); void loadState();
   $('cinemaCounter').textContent = '1 RESULT MOVIE';
   if (getApiKey()) setApiState('キー保存済み', true);
 })();
 </script>
-<script id="hubNavigationScript">document.querySelectorAll('.hub-tile').forEach(link=>{link.addEventListener('click',()=>{const target=document.getElementById((link.hash||'').slice(1));if(target){setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),30);}});});</script></body>
+<script id="hubNavigationScript">document.querySelectorAll('.hub-tile').forEach(link=>{link.addEventListener('click',()=>{if(link.id==='openMonsterBook')return;const target=document.getElementById((link.hash||'').slice(1));if(target){setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),30);}});});</script></body>
 </html>
