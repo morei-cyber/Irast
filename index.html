@@ -472,6 +472,89 @@ body.draw-mode .draw-workspace .section-head{display:none}
 @media(max-width:1050px){.draw-workspace-grid{grid-template-columns:154px minmax(260px,1fr) 228px;gap:9px}.draw-tool-panel,.draw-opponent-panel{padding:8px!important}.draw-tool{min-height:43px}.draw-canvas-frame{min-height:260px}.draw-opponent-empty{min-height:220px}.opponent-card-art{max-height:190px}}
 @media(max-width:760px){body.draw-mode .app{padding:8px 8px 20px}.draw-workspace-grid{grid-template-columns:118px minmax(0,1fr);gap:8px}.draw-tool-panel{grid-column:1;grid-row:1/3}.draw-canvas-column{grid-column:2;grid-row:1}.draw-opponent-panel{grid-column:2;grid-row:2;min-height:180px}.draw-canvas-frame{min-height:0;max-height:none}.draw-opponent-empty{min-height:150px}.opponent-card-art{max-height:130px;aspect-ratio:3/2}.draw-workspace-heading p{font-size:10px}.draw-start-btn{min-width:112px;padding:8px 9px!important;font-size:10px!important}.draw-tool{min-height:42px}.draw-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.draw-rgb-row label{grid-template-columns:9px minmax(0,1fr) 22px;gap:3px}}
 @media(max-width:520px){.draw-workspace-grid{grid-template-columns:1fr}.draw-tool-panel{grid-column:1;grid-row:2}.draw-canvas-column{grid-column:1;grid-row:1}.draw-opponent-panel{grid-column:1;grid-row:3}.draw-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.draw-tool-panel{padding:9px!important}.draw-tool-section{padding:7px 0}.draw-opponent-empty{min-height:135px}.draw-canvas-footer{display:block}.canvas-hint{display:block;margin-top:4px}.draw-workspace-heading{align-items:flex-start}.draw-step-pill{font-size:8px;padding:6px 7px}}
+
+/* Pre-result monster clash. The drawings themselves are the fighters; no stock character art is substituted. */
+.clash-stage{position:relative;width:100%;margin:16px auto 12px;padding:12px;overflow:hidden;border:2px solid #8c7656;border-radius:7px;background:linear-gradient(180deg,#fffaf0 0%,#f4e9d2 100%);box-shadow:5px 5px 0 #c9b28d;color:#594832}
+.clash-stage[hidden]{display:none!important}
+.clash-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 9px;font-size:10px;font-weight:1000;letter-spacing:.13em;color:#8d7450}
+.clash-heading b{padding:5px 9px;border:1px solid #dfc99e;border-radius:3px;background:#fff4d9;color:#ad633b;font-size:9px;letter-spacing:.08em}
+.clash-field{position:relative;height:clamp(245px,38vw,360px);min-height:245px;overflow:hidden;border:2px solid #b8a17a;background:radial-gradient(ellipse at 50% 88%,#fff5cf 0%,#f8e4ae 34%,#e7d5b4 72%,#d9d1b9 100%);isolation:isolate}
+.clash-field:before{content:"";position:absolute;left:0;right:0;bottom:0;height:27%;background:linear-gradient(180deg,#c9b58b00,#a48f6d55 75%,#8a785f88);border-top:2px solid #b6a17b;z-index:1}
+.clash-sunburst{position:absolute;inset:-40%;z-index:0;opacity:.32;background:repeating-conic-gradient(from 0deg at 50% 56%,#fff7d8 0deg 7deg,#e8c77d 7deg 12deg,transparent 12deg 18deg);animation:clash-sun-turn 22s linear infinite}
+.clash-speedlines{position:absolute;inset:0;z-index:2;opacity:0;background:repeating-linear-gradient(105deg,transparent 0 24px,#fff9e8 25px 28px,transparent 29px 48px);mix-blend-mode:screen;pointer-events:none}
+.clash-fighter{position:absolute;z-index:4;bottom:23px;width:34%;height:80%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform:translateX(0);will-change:transform,filter;}
+.clash-player{left:3%}.clash-enemy{right:3%}
+.clash-monster{position:relative;z-index:2;width:100%;height:calc(100% - 25px);display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 86%;filter:drop-shadow(0 8px 4px #56432955);}
+.clash-monster img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated;}
+.clash-enemy .clash-monster img{transform:scaleX(-1)}
+.clash-nameplate{position:relative;z-index:5;max-width:100%;margin-top:3px;padding:4px 9px;overflow:hidden;border:1.5px solid #9a8159;background:#fff9eb;color:#675035;font-size:clamp(9px,1.8vw,12px);font-weight:1000;text-overflow:ellipsis;white-space:nowrap;box-shadow:2px 2px 0 #b7a17e}
+.clash-shadow{position:absolute;bottom:25px;left:17%;width:66%;height:15px;border-radius:50%;background:#564a3b55;filter:blur(5px);}
+.clash-vs{position:absolute;z-index:3;left:50%;top:48%;transform:translate(-50%,-50%);font-size:clamp(25px,5vw,42px);font-weight:1000;font-style:italic;color:#fff7df;-webkit-text-stroke:1.5px #a66e3d;text-shadow:3px 3px 0 #795633;transition:opacity .2s}
+.clash-impact{position:absolute;z-index:8;left:50%;top:49%;width:22px;height:22px;display:grid;place-items:center;transform:translate(-50%,-50%) scale(.1) rotate(-25deg);opacity:0;pointer-events:none}
+.clash-impact:before{content:"";position:absolute;width:clamp(90px,18vw,170px);height:clamp(90px,18vw,170px);background:radial-gradient(circle,#fff 0 8%,#fff8cb 10% 19%,#ffbd55 21% 29%,#f16d38 31% 34%,transparent 66%);clip-path:polygon(50% 0,60% 31%,87% 8%,73% 40%,100% 50%,70% 60%,92% 89%,60% 72%,50% 100%,40% 70%,8% 91%,29% 60%,0 50%,31% 40%,9% 9%,40% 29%);}
+.clash-impact span{position:relative;z-index:1;padding:8px 12px;background:#fff3c9;border:3px solid #c75a32;color:#a43b26;font-size:clamp(15px,3vw,23px);font-weight:1000;font-style:italic;letter-spacing:.06em;box-shadow:3px 3px 0 #75442c;white-space:nowrap}
+.clash-dust{position:absolute;z-index:2;left:50%;bottom:17%;width:40%;height:26px;transform:translateX(-50%);border-radius:50%;background:#c2a77c66;filter:blur(12px);opacity:0}
+.clash-caption{min-height:48px;display:flex;align-items:center;justify-content:center;margin-top:9px;padding:9px 12px;border:1px solid #e0cfad;background:#fffdf6;color:#6c5437;text-align:center;font-size:clamp(12px,2vw,15px);font-weight:900;line-height:1.7}
+.clash-progress{height:5px;margin-top:9px;overflow:hidden;background:#e7d8bd;border:1px solid #d4c09b}
+.clash-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#ee9952,#d65d3d);transition:width .25s linear}
+.clash-stage.phase-entrance .clash-player{animation:clash-enter-left .7s cubic-bezier(.18,.82,.2,1) both}
+.clash-stage.phase-entrance .clash-enemy{animation:clash-enter-right .7s cubic-bezier(.18,.82,.2,1) both}
+.clash-stage.phase-entrance .clash-monster{animation:clash-idle .8s ease-in-out infinite alternate}
+.clash-stage.phase-approach .clash-speedlines,.clash-stage.phase-player-hit .clash-speedlines,.clash-stage.phase-enemy-hit .clash-speedlines,.clash-stage.phase-special-clash .clash-speedlines,.clash-stage.phase-finish-player .clash-speedlines,.clash-stage.phase-finish-enemy .clash-speedlines{opacity:.7;animation:clash-lines .32s linear infinite}
+.clash-stage.phase-approach .clash-player{animation:clash-dash-left .72s cubic-bezier(.2,.75,.25,1) both}
+.clash-stage.phase-approach .clash-enemy{animation:clash-dash-right .72s cubic-bezier(.2,.75,.25,1) both}
+.clash-stage.phase-approach .clash-vs{opacity:0}
+.clash-stage.phase-impact .clash-player{animation:clash-hit-left .48s ease-out both}
+.clash-stage.phase-impact .clash-enemy{animation:clash-hit-right .48s ease-out both}
+.clash-stage.phase-impact .clash-impact,.clash-stage.phase-special-clash .clash-impact{animation:clash-impact-pop .65s cubic-bezier(.1,.8,.2,1) both}
+.clash-stage.phase-impact .clash-field{animation:clash-screen-shake .42s linear both}
+.clash-stage.phase-impact .clash-dust{animation:clash-dust .55s ease-out both}
+.clash-stage.phase-player-hit .clash-player{animation:clash-player-lunge .55s cubic-bezier(.15,.8,.2,1) both}
+.clash-stage.phase-player-hit .clash-enemy{animation:clash-enemy-recoil .58s ease-out both}
+.clash-stage.phase-enemy-hit .clash-enemy{animation:clash-enemy-lunge .55s cubic-bezier(.15,.8,.2,1) both}
+.clash-stage.phase-enemy-hit .clash-player{animation:clash-player-recoil .58s ease-out both}
+.clash-stage.phase-special-clash .clash-player{animation:clash-player-special .8s cubic-bezier(.15,.8,.2,1) both}
+.clash-stage.phase-special-clash .clash-enemy{animation:clash-enemy-special .8s cubic-bezier(.15,.8,.2,1) both}
+.clash-stage.phase-special-clash .clash-field{animation:clash-screen-shake .55s linear both}
+.clash-stage.phase-finish-player .clash-player{animation:clash-final-player .95s cubic-bezier(.12,.75,.15,1) both}
+.clash-stage.phase-finish-player .clash-enemy{animation:clash-final-enemy .95s cubic-bezier(.12,.75,.15,1) both}
+.clash-stage.phase-finish-enemy .clash-enemy{animation:clash-final-enemy-win .95s cubic-bezier(.12,.75,.15,1) both}
+.clash-stage.phase-finish-enemy .clash-player{animation:clash-final-player-lose .95s cubic-bezier(.12,.75,.15,1) both}
+.clash-stage.phase-finish-draw .clash-player{animation:clash-draw-left .8s ease-in-out both}
+.clash-stage.phase-finish-draw .clash-enemy{animation:clash-draw-right .8s ease-in-out both}
+.clash-stage.phase-finish-player .clash-impact,.clash-stage.phase-finish-enemy .clash-impact{animation:clash-impact-pop .7s cubic-bezier(.1,.8,.2,1) both}
+.clash-stage.phase-finish-player .clash-dust,.clash-stage.phase-finish-enemy .clash-dust{animation:clash-dust .7s ease-out both}
+.clash-stage.phase-settle .clash-player .clash-monster,.clash-stage.phase-settle .clash-enemy .clash-monster{animation:clash-idle 1.2s ease-in-out infinite alternate}
+@keyframes clash-sun-turn{to{transform:rotate(360deg)}}
+@keyframes clash-enter-left{from{transform:translateX(-125%) scale(.72);opacity:0}to{transform:translateX(0) scale(1);opacity:1}}
+@keyframes clash-enter-right{from{transform:translateX(125%) scale(.72);opacity:0}to{transform:translateX(0) scale(1);opacity:1}}
+@keyframes clash-idle{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-7px) rotate(1deg)}}
+@keyframes clash-lines{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+@keyframes clash-dash-left{0%{transform:translateX(0)}70%{transform:translateX(112%) scale(1.09)}100%{transform:translateX(96%) scale(1.03)}}
+@keyframes clash-dash-right{0%{transform:translateX(0)}70%{transform:translateX(-112%) scale(1.09)}100%{transform:translateX(-96%) scale(1.03)}}
+@keyframes clash-hit-left{0%{transform:translateX(96%)}35%{transform:translateX(105%) scale(1.12)}100%{transform:translateX(84%)}}
+@keyframes clash-hit-right{0%{transform:translateX(-96%)}35%{transform:translateX(-105%) scale(1.12)}100%{transform:translateX(-84%)}}
+@keyframes clash-player-lunge{0%{transform:translateX(68%)}65%{transform:translateX(110%) scale(1.13) rotate(4deg)}100%{transform:translateX(84%)}}
+@keyframes clash-enemy-recoil{0%{transform:translateX(-68%)}45%{transform:translateX(-104%) rotate(12deg)}100%{transform:translateX(-65%) rotate(0)}}
+@keyframes clash-enemy-lunge{0%{transform:translateX(-68%)}65%{transform:translateX(-110%) scale(1.13) rotate(-4deg)}100%{transform:translateX(-84%)}}
+@keyframes clash-player-recoil{0%{transform:translateX(68%)}45%{transform:translateX(104%) rotate(-12deg)}100%{transform:translateX(65%) rotate(0)}}
+@keyframes clash-player-special{0%{transform:translateX(65%) scale(1)}45%{transform:translateX(106%) scale(1.2) rotate(5deg)}100%{transform:translateX(68%) scale(1.02)}}
+@keyframes clash-enemy-special{0%{transform:translateX(-84%) scale(1)}45%{transform:translateX(-106%) scale(1.2) rotate(-5deg)}100%{transform:translateX(-68%) scale(1.02)}}
+@keyframes clash-final-player{0%{transform:translateX(68%)}55%{transform:translateX(110%) scale(1.18) rotate(7deg)}100%{transform:translateX(76%) scale(1.06)}}
+@keyframes clash-final-enemy{0%{transform:translateX(-68%)}38%{transform:translateX(-130%) rotate(22deg) scale(.83)}100%{transform:translateX(-150%) rotate(35deg) scale(.76)}}
+@keyframes clash-final-enemy-win{0%{transform:translateX(-68%)}55%{transform:translateX(-110%) scale(1.18) rotate(-7deg)}100%{transform:translateX(-76%) scale(1.06)}}
+@keyframes clash-final-player-lose{0%{transform:translateX(68%)}38%{transform:translateX(130%) rotate(-22deg) scale(.83)}100%{transform:translateX(150%) rotate(-35deg) scale(.76)}}
+@keyframes clash-draw-left{0%{transform:translateX(68%)}50%{transform:translateX(98%)}100%{transform:translateX(68%)}}
+@keyframes clash-draw-right{0%{transform:translateX(-68%)}50%{transform:translateX(-98%)}100%{transform:translateX(-68%)}}
+@keyframes clash-impact-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.1) rotate(-25deg)}24%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(8deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.45) rotate(22deg)}}
+@keyframes clash-screen-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(3px,-1px)}}
+@keyframes clash-dust{0%{opacity:0;transform:translateX(-50%) scale(.35)}45%{opacity:.8;transform:translateX(-50%) scale(1.3)}100%{opacity:0;transform:translateX(-50%) scale(1.8)}}
+@media(max-width:620px){.clash-stage{padding:8px}.clash-field{height:260px;min-height:260px}.clash-fighter{width:39%;height:78%;bottom:20px}.clash-player{left:0}.clash-enemy{right:0}.clash-monster{height:calc(100% - 25px)}.clash-nameplate{font-size:9px;padding:3px 5px}.clash-caption{min-height:52px;font-size:12px}.clash-dust{bottom:14%}}
+@media(prefers-reduced-motion:reduce){.clash-sunburst{animation:none}.clash-stage [class*="clash-"]{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+/* Longer monster profiles are deliberately readable rather than clipped. */
+#monsterDescription{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}
+.fighter-detail{line-height:1.85!important;overflow-wrap:anywhere}
+
 </style>
 
 </head>
@@ -661,7 +744,31 @@ body.draw-mode .draw-workspace .section-head{display:none}
     </div>
   </div>
 
-  <!-- This face-off stage appears only after the movie has finished. -->
+  <!-- Live clash scene: both drawn monsters visibly rush in and collide before the result is revealed. -->
+  <div class="clash-stage" id="clashStage" hidden aria-label="モンスター同士のバトル">
+    <div class="clash-heading"><span>MONSTER CLASH</span><b id="clashRoundLabel">BATTLE START</b></div>
+    <div class="clash-field" id="clashField">
+      <div class="clash-sunburst"></div>
+      <div class="clash-speedlines"></div>
+      <div class="clash-fighter clash-player" id="clashPlayer">
+        <div class="clash-shadow"></div>
+        <div class="clash-monster" id="clashPlayerArt">👾</div>
+        <div class="clash-nameplate" id="clashPlayerName">PLAYER</div>
+      </div>
+      <div class="clash-vs" id="clashVs">VS</div>
+      <div class="clash-fighter clash-enemy" id="clashEnemy">
+        <div class="clash-shadow"></div>
+        <div class="clash-monster" id="clashEnemyArt">👾</div>
+        <div class="clash-nameplate" id="clashEnemyName">ENEMY</div>
+      </div>
+      <div class="clash-impact" id="clashImpact" aria-hidden="true"><span>CLASH!</span></div>
+      <div class="clash-dust" aria-hidden="true"></div>
+    </div>
+    <div class="clash-caption" id="clashCaption" aria-live="polite">2体のモンスターが向かい合う…</div>
+    <div class="clash-progress"><i id="clashProgress"></i></div>
+  </div>
+
+  <!-- This face-off stage appears after the clash sequence and result reveal. -->
   <div class="fighters post-match-fighters" id="postMatchFighters" hidden>
     <div class="fighter player-post-fighter">
       <div class="fighter-art" id="playerBattleArt">❔</div>
@@ -782,7 +889,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
         const art = document.createElement('div'); art.className='opponent-card-art';
         const img = document.createElement('img'); img.src=item.image; img.alt=item.name; img.loading='eager'; art.appendChild(img);
         const type = document.createElement('div'); type.className='opponent-card-type'; type.textContent=`${item.element}属性　／　${item.species}`;
-        const desc = document.createElement('p'); desc.className='opponent-card-description'; desc.textContent=item.title || `${item.element}の特徴を持つモンスター。`;
+        const desc = document.createElement('p'); desc.className='opponent-card-description'; desc.textContent=getExpandedMonsterDescription(item);
         const special = document.createElement('div'); special.className='opponent-card-special'; special.innerHTML='<b>必殺技</b>';
         const specialText = document.createElement('span'); specialText.textContent=item.special || '？？？'; special.appendChild(specialText);
         preview.append(eyebrow,name,art,type,desc,special);
@@ -1245,12 +1352,43 @@ body.draw-mode .draw-workspace .section-head{display:none}
     return {
       name:safeText(raw.name,'なぞのモンスター',24), epithet:safeText(raw.epithet,'目覚めた未知の存在',35),
       species:safeText(raw.species,'未確認種',18), element:safeText(raw.element,'無属性',12),
-      description:safeText(raw.description,'不思議な力を秘めたモンスター。',170), traits,
-      specialName:safeText(raw.special_name,'アルティメットアタック',30), specialDescription:safeText(raw.special_description,'全力を込めた必殺の一撃。',90),
+      description:safeText(raw.description,'不思議な力を秘めたモンスター。',700), traits,
+      specialName:safeText(raw.special_name,'アルティメットアタック',30), specialDescription:safeText(raw.special_description,'全力を込めた必殺の一撃。',240),
       stats:{hp:clamp(stats.hp,80,120,96),attack:clamp(stats.attack,10,22,15),defense:clamp(stats.defense,5,16,9),speed:clamp(stats.speed,5,16,9)},
       image:imageData
     };
   }
+  function getExpandedMonsterDescription(monster) {
+    if (!monster) return 'まだ詳しい情報はわかっていないモンスター。';
+    const base = String(monster.description || '').trim();
+    if (base.length >= 260) return base;
+    const name = monster.name || 'このモンスター';
+    const species = monster.species || '未知の種族';
+    const element = monster.element || '無';
+    const special = monster.specialName || monster.special || '固有の技';
+    const specialText = monster.specialDescription || '全身の力を集めて放つ一撃。';
+    const stats = monster.stats || monster;
+    const attack = Number(stats.attack || 10), defense = Number(stats.defense || 8), speed = Number(stats.speed || 8);
+    const role = attack >= speed + 3 ? '一撃の重さを活かして正面から押し切るパワー型' : speed >= attack + 3 ? '素早い移動と間合いの調整で相手を翻弄するスピード型' : defense >= attack + 2 ? '相手の攻撃を受け止め、反撃の機会を待つ防御型' : '攻守の切り替えを得意とするバランス型';
+    const elementNotes = {
+      '炎':'熱や燃焼を利用して相手の動きを制限する戦い方が得意。水や熱に強い相手には工夫が必要になる。',
+      '水':'水流や泡、冷気を使って攻撃を受け流し、相手の足場や動きを乱す。乾燥した場所では力を発揮しにくい。',
+      '風':'風圧や浮遊する動きで距離を操り、正面からの攻撃を避けながら反撃の隙を作る。',
+      '雷':'瞬間的な加速や電撃で短い隙を突く。連続して力を使うと、次の攻撃までに間が生まれやすい。',
+      '土':'硬い体や地面を使った防御と重い一撃が持ち味。素早く距離を変える相手には追いつく工夫が必要。',
+      '光':'明るい光や眩しさで相手の視界を揺さぶり、守りを崩してから攻める。',
+      '闇':'影に紛れた接近や不意打ちを得意とし、相手の注意がそれた瞬間を狙う。',
+      '無':'属性に頼らず、体の形や持ち味そのものを活かして戦う。相手に合わせて戦法を変えやすい。'
+    };
+    const paragraphs = [];
+    if (base) paragraphs.push(base);
+    else paragraphs.push(`${name}は${species}に属するモンスター。${monster.title || monster.epithet || '独自の姿'}を持ち、${element}属性の力を宿している。`);
+    paragraphs.push(`戦闘では${role}。攻撃・守備・速さの特徴を組み合わせ、相手との距離や動きに応じて戦い方を変える。`);
+    paragraphs.push(elementNotes[element] || elementNotes['無']);
+    paragraphs.push(`勝負どころでは「${special}」を使用する。${specialText}この技をいつ使うかが、戦いの流れを大きく左右する。`);
+    return paragraphs.join('\n\n').slice(0, 900);
+  }
+
   function renderTags(list, target) {
     target.innerHTML = '';
     list.forEach(text => { const tag = document.createElement('span'); tag.className='tag'; tag.textContent=text; target.appendChild(tag); });
@@ -1296,7 +1434,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
     $('monsterEpithet').textContent=(monster.epithet||'目覚めた未知の存在')+'　/　'+(monster.element||'無属性');
     $('monsterName').textContent=monster.name||'なぞのモンスター';
     renderTags([monster.species||'未確認種',monster.element||'無属性',...(monster.traits||[])],$('monsterTags'));
-    $('monsterDescription').textContent=monster.description||'まだ詳しい説明はありません。';
+    $('monsterDescription').textContent=getExpandedMonsterDescription(monster);
     $('monsterStats').innerHTML='';
     [['ATTACK','攻撃',monster.stats.attack],['DEFENSE','守備',monster.stats.defense],['SPEED','速さ',monster.stats.speed]].forEach(([label,jp,value])=>{
       const box=document.createElement('div');box.className='stat';
@@ -1306,7 +1444,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
     });
     $('specialName').textContent='必殺技：'+(monster.specialName||'？？？');
     $('specialDesc').textContent=monster.specialDescription||'必殺技の説明はまだありません。';
-    $('monsterGrade').textContent=monster.lastGrade ? `直近のバトル評価：${monster.lastGrade}ランク（${monster.lastGradeScore||'—'}点）` : 'バトル評価：まだ対戦していません';
+    $('monsterGrade').textContent=monster.lastGrade ? `直近のバトル評価：${['A','B','C','D','E'].includes(monster.lastGrade)?monster.lastGrade:rankFromScore(monster.lastGradeScore)}ランク（${monster.lastGradeScore||'—'}点）` : 'バトル評価：まだ対戦していません';
     const useButton=$('useMonsterForBattle');
     const active=!!(player && player.id===monster.id);
     useButton.disabled=active;
@@ -1366,7 +1504,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
     try {
       const upscale=document.createElement('canvas');upscale.width=512;upscale.height=512;const uctx=upscale.getContext('2d');uctx.imageSmoothingEnabled=false;uctx.drawImage(canvas,0,0,512,512);const imageUrl=upscale.toDataURL('image/png');
       const imageBase64=imageUrl.split(',')[1];
-      const prompt = 'あなたはオリジナル対戦ゲームのモンスターデザイナーです。添付された手描き画像をよく見て、その絵そのものを尊重し、見た目に基づく独創的なモンスター設定を日本語で作成してください。絵の上手さを評価せず、描かれていない細部を断定しすぎないでください。名前は覚えやすくかっこよく、特徴は具体的に。能力値はゲームで公平に使います。HPは80〜120、attackは10〜22、defenseとspeedは5〜16の整数にしてください。各能力を均等にせず、見た目に合う個性を持たせてください。descriptionは2文以内、traitsは2〜4個。elementは炎、水、風、雷、土、光、闇、無のいずれか。必殺技の名前と短い説明も付けてください。';
+      const prompt = 'あなたはモンスター図鑑の専門ライター兼ゲームデザイナーです。添付された手描き画像を細部まで観察し、絵そのものの形・色・パーツ・シルエットを尊重して、固有のモンスター設定を日本語で作ってください。絵の上手さで評価せず、画像にない特徴を断定しすぎないでください。descriptionは必ず5〜7文、合計300〜500文字程度の読み応えある紹介文にしてください。紹介文には、①見た目と体の構造、②性格や普段の行動、③生息場所や生態（絵から無理なく想像できる範囲）、④得意な戦い方、⑤弱点や苦手な状況、⑥必殺技とのつながりを自然に含めてください。同じ内容の言い換えで水増しせず、この絵だけの具体的な個性を書いてください。traitsは3〜5個。必殺技の説明も2〜3文で、発動のきっかけ・見た目・相手への効果を具体的に書いてください。elementは炎、水、風、雷、土、光、闇、無のいずれか。能力値はHP80〜120、attack10〜22、defenseとspeed5〜16の整数で、見た目に合う個性をつけてください。';
       const raw=await callGemini([{type:'text',text:prompt},{type:'image',data:imageBase64,mime_type:'image/png'}],profileSchema);
       player=normalizeProfile(raw,imageUrl);
       ensureMonsterIdentity(player);
@@ -1535,7 +1673,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
   function chooseEnemy() {
     const base = selectedEnemyTemplate || enemies[0];
     const scale = 1 + Math.min(records.wins, 12) * 0.035;
-    return {...base, stats:{hp:Math.round(base.hp*scale),attack:Math.round(base.attack*scale),defense:Math.round(base.defense*(0.9+scale*.1)),speed:base.speed},maxHp:Math.round(base.hp*scale)};
+    return {...base, description:getExpandedMonsterDescription(base), stats:{hp:Math.round(base.hp*scale),attack:Math.round(base.attack*scale),defense:Math.round(base.defense*(0.9+scale*.1)),speed:base.speed},maxHp:Math.round(base.hp*scale)};
   }
   function addLog(_text,_type='') { /* turn-by-turn battle log removed by design */ }
 
@@ -1544,6 +1682,55 @@ body.draw-mode .draw-workspace .section-head{display:none}
     // HP and special gauges are intentionally hidden; their values still drive the battle internally.
     $('turnLabel').textContent = battleActive ? 'AUTO BATTLE　／　対戦中' : (battleOver ? 'BATTLE FINISHED' : 'BATTLE READY');
   }
+  function renderClashFighter(artId,nameId,monster,side){
+    const art=$(artId),name=$(nameId);if(!art||!name)return;
+    art.innerHTML='';
+    if(monster?.image){const img=document.createElement('img');img.src=monster.image;img.alt=monster.name||'モンスター';img.draggable=false;art.appendChild(img);}
+    else{art.textContent=monster?.emoji||'👾';}
+    name.textContent=monster?.name|| (side==='player'?'PLAYER':'ENEMY');
+  }
+  function setClashPhase(stage,phase,caption,round,progress){
+    stage.className='clash-stage phase-'+phase;
+    $('clashCaption').textContent=caption;
+    $('clashRoundLabel').textContent=round;
+    $('clashProgress').style.width=Math.max(0,Math.min(100,progress))+'%';
+  }
+  function battleStorySentences(story){
+    return String(story||'').match(/[^。！？]+[。！？]?/g)?.map(x=>x.trim()).filter(Boolean)||[];
+  }
+  async function playClashSequence(result,judgment){
+    const stage=$('clashStage');if(!stage)return;
+    renderClashFighter('clashPlayerArt','clashPlayerName',player,'player');
+    renderClashFighter('clashEnemyArt','clashEnemyName',enemy,'enemy');
+    stage.hidden=false;
+    const lines=battleStorySentences(judgment?.battleStory);
+    const line=(index,fallback)=>lines[index]||fallback;
+    setClashPhase(stage,'entrance','2体のモンスターが戦場に現れた。互いに向かい合い、相手の動きをうかがう…','ENCOUNTER',5);
+    await sleep(850);
+    setClashPhase(stage,'approach',line(0,'両者が一気に間合いを詰める！'),'RUSH IN',17);
+    await sleep(760);
+    setClashPhase(stage,'impact','ドゴォッ！！ 2体の体が正面から激突！','FIRST CLASH',29);
+    await sleep(620);
+    setClashPhase(stage,'player-hit',line(1,'先手を取ったモンスターが鋭い攻撃を叩き込む！'),'FIRST ATTACK',42);
+    await sleep(690);
+    setClashPhase(stage,'enemy-hit',line(2,'相手も負けじと反撃し、攻防が入れ替わる！'),'COUNTER',55);
+    await sleep(690);
+    setClashPhase(stage,'special-clash',line(3,'両者の力がぶつかり、戦場に衝撃が走る！'),'POWER CLASH',70);
+    await sleep(840);
+    setClashPhase(stage,'player-hit',line(4,'激しい攻防が続き、両者とも一歩も譲らない！'),'LAST EXCHANGE',81);
+    await sleep(620);
+    if(result==='win'){
+      setClashPhase(stage,'finish-player',line(5,`${player.name}が最後の一撃を放つ！`),'FINISH!',92);
+    }else if(result==='loss'){
+      setClashPhase(stage,'finish-enemy',line(5,`${enemy.name}が最後の一撃を放つ！`),'FINISH!',92);
+    }else{
+      setClashPhase(stage,'finish-draw',line(5,'最後の衝突のあと、両者が同時に距離を取った！'),'FINAL CLASH',92);
+    }
+    await sleep(1120);
+    setClashPhase(stage,'settle',result==='draw'?'土煙が晴れる。2体はまだ立っている…':'土煙が晴れる。勝負の行方が明らかになる…','RESULT INCOMING',100);
+    await sleep(760);
+  }
+
   async function startBattle() {
     if (!player) { setStatus('先に図鑑からモンスターを選ぶか、新しい子を描いてね。', true); return; }
     if (battleActive || cinemaPlaying) return;
@@ -1556,7 +1743,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
     $('postMatchFighters').hidden=true;$('postMatchFighters').classList.remove('show');
     $('startBattleBtn').disabled=true;$('startBattleBtn').textContent='AI JUDGING…';$('backToEnemySelect').disabled=true;
     $('battleStatus').textContent=`${player.name} VS ${enemy.name}。AIが相性を判定中…`;
-    $('cinemaBox').hidden=true;$('replayMovie').hidden=true;
+    $('cinemaBox').hidden=true;$('replayMovie').hidden=true;$('clashStage').hidden=true;
     updateBattleUI();showPage('battle');
     try {
       try { battleJudgment=await judgeMatchWithAI(); }
@@ -1569,10 +1756,11 @@ body.draw-mode .draw-workspace .section-head{display:none}
       battle.metrics.playerDamage=pWins?112:eWins?64:88;
       battle.metrics.enemyDamage=eWins?112:pWins?64:88;
       battle.metrics.playerSpecials=1;battle.metrics.enemySpecials=1;
+      try { await playClashSequence(result,battleJudgment); } catch(animationError) { console.warn('戦闘演出を簡易表示に切り替えます',animationError); $('clashStage').hidden=true; await sleep(250); }
       await finishBattle(result);
     } catch(error) {
       console.error('AIバトル中のエラー',error);battleActive=false;battleOver=true;
-      $('battleStatus').textContent=`バトルを止めました：${error.message||error}`;
+      $('clashStage').hidden=true; $('battleStatus').textContent=`バトルを止めました：${error.message||error}`;
       $('startBattleBtn').disabled=false;$('startBattleBtn').textContent='もう一度判定する';$('backToEnemySelect').disabled=false;
     }
   }
@@ -1675,6 +1863,11 @@ body.draw-mode .draw-workspace .section-head{display:none}
     await finishBattle(result);
   }
 
+  function rankFromScore(score) {
+    const value = Number(score);
+    if (!Number.isFinite(value)) return 'E';
+    return value >= 85 ? 'A' : value >= 70 ? 'B' : value >= 55 ? 'C' : value >= 40 ? 'D' : 'E';
+  }
   function gradeDrawnMonster(result) {
     const stats = player?.stats || {attack:15,defense:9,speed:9};
     const metrics = battle?.metrics || {};
@@ -1692,9 +1885,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
     const outcomeScore = result === 'win' ? 100 : result === 'draw' ? 64 : 28;
     const battlePerformance = outcomeScore * .60 + damageShare * 100 * .40;
     const score = Math.max(0, Math.min(100, Math.round(statPotential * .35 + battlePerformance * .65)));
-    const grades = 'CDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-    const index = Math.max(0, Math.min(grades.length - 1, Math.floor(score / 100 * grades.length)));
-    const grade = grades[index];
+    const grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'E';
     const weakStat = Object.entries(statParts).sort((a,b)=>a[1]-b[1])[0][0];
     const strongStat = Object.entries(statParts).sort((a,b)=>b[1]-a[1])[0][0];
     const resultLabel = result === 'win' ? '勝利' : result === 'loss' ? '敗北' : '引き分け';
@@ -1742,7 +1933,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
     records.history.unshift({date:new Date().toLocaleString('ja-JP'),result,player:player.name,enemy:enemy.name,grade:evaluation.grade,gradeScore:evaluation.score});records.history=records.history.slice(0,20);
     const stage=$('postMatchFighters');
     renderPostMatchFighters();stage.hidden=false;stage.classList.remove('show');void stage.offsetWidth;stage.classList.add('show');
-    $('cinemaBox').hidden=true;$('replayMovie').hidden=true;
+    $('cinemaBox').hidden=true;$('replayMovie').hidden=true;$('clashStage').hidden=true;
     $('startBattleBtn').disabled=false;$('startBattleBtn').textContent='もう一度この相手とバトル';$('backToEnemySelect').disabled=false;
     $('battleStatus').textContent=result==='win'?`${player.name} の勝利！`:result==='loss'?`${enemy.name} の勝利！`:'引き分け！';
     renderMonsterBook();renderMonsterDetail(player);saveState();renderRecords();
@@ -1771,28 +1962,32 @@ body.draw-mode .draw-workspace .section-head{display:none}
     $('playerBattleName').textContent = player?.name || 'YOUR MONSTER';
     $('enemyBattleName').textContent = enemy?.name || 'ENEMY';
     $('enemyBattleType').textContent = [enemy?.title||enemy?.epithet, enemy?.element].filter(Boolean).join(' / ') || 'CHALLENGER';
-    for(const [id,monster,tag] of [['playerBattleDescription',player,'PLAYER 1'],['enemyBattleDescription',enemy,'PLAYER 2 / CPU']]){let line=$(id);if(!line){line=document.createElement('p');line.id=id;line.className='fighter-detail';const card=$(id.startsWith('player')?'playerBattleName':'enemyBattleName')?.parentElement;if(card)card.appendChild(line);}if(line)line.textContent=`${tag} ／ ${monster?.species||'未知種'}・${monster?.element||'無属性'}\n${monster?.description||monster?.title||'特徴をAIが分析中。'}\n必殺技：${monster?.specialName||monster?.special||'未設定'}`;}
+    for(const [id,monster,tag] of [['playerBattleDescription',player,'PLAYER 1'],['enemyBattleDescription',enemy,'PLAYER 2 / CPU']]){let line=$(id);if(!line){line=document.createElement('p');line.id=id;line.className='fighter-detail';const card=$(id.startsWith('player')?'playerBattleName':'enemyBattleName')?.parentElement;if(card)card.appendChild(line);}if(line)line.textContent=`${tag} ／ ${monster?.species||'未知種'}・${monster?.element||'無属性'}\n${monster?.getExpandedMonsterDescription(monster)}\n必殺技：${monster?.specialName||monster?.special||'未設定'}`;}
   }
 
   async function generateBattleReport(result,winner,evaluation,recap){
     const report=$('matchReport');if(!report)return;report.innerHTML='';
-    const label=document.createElement('div');label.className='label';label.textContent=battleJudgment?.source==='Gemini'?'🤖 GEMINI MATCH JUDGMENT':'📖 MATCH JUDGMENT';report.appendChild(label);
+    const label=document.createElement('div');label.className='label';label.textContent='BATTLE RECORD';report.appendChild(label);
     const gradeHead=document.createElement('div');gradeHead.className='battle-assessment-head';
     const grade=document.createElement('div');grade.className='battle-grade';grade.textContent=evaluation.grade;
     const meta=document.createElement('div');meta.className='battle-grade-meta';
     const strong=document.createElement('strong');strong.textContent=`${player.name} ／ ${evaluation.grade}ランク`;
-    const small=document.createElement('span');small.textContent=`${evaluation.score} / 100点　・　${evaluation.verdict}`;meta.append(strong,small);gradeHead.append(grade,meta);report.appendChild(gradeHead);
+    const small=document.createElement('span');small.textContent=`モンスター評価 ${evaluation.score} / 100点`;
+    meta.append(strong,small);gradeHead.append(grade,meta);report.appendChild(gradeHead);
     const card=document.createElement('section');card.className='battle-assessment';
     const scoreLine=document.createElement('div');scoreLine.className='ai-score-line';
     const ps=document.createElement('b');ps.textContent=`${player.name} ${battleJudgment?.scorePlayer??'—'}`;
     const vs=document.createElement('span');vs.textContent='VS';
     const es=document.createElement('b');es.textContent=`${enemy.name} ${battleJudgment?.scoreEnemy??'—'}`;
     scoreLine.append(ps,vs,es);card.appendChild(scoreLine);
+    const heading=document.createElement('h3');heading.textContent='⚔️ 戦いの記録';card.appendChild(heading);
     const story=document.createElement('p');story.className='ai-battle-story';story.textContent=battleJudgment?.battleStory||recap.summary;card.appendChild(story);
-    const heading=document.createElement('h3');heading.textContent='AIの判定理由';card.appendChild(heading);
-    const entries=[['勝敗の理由',battleJudgment?.resultReason||recap.battleFlow],[`${player.name}の良かったところ`,battleJudgment?.playerGoodPoint||`${evaluation.strongStat}が強み。`],[`${enemy.name}の良かったところ`,battleJudgment?.enemyGoodPoint||'相手も個性を活かしていた。'],['次に試すヒント',battleJudgment?.nextAdvice||recap.advice]];
-    entries.forEach(([titleText,bodyText])=>{const p=document.createElement('p');const b=document.createElement('b');b.textContent=titleText+'：';p.append(b,document.createTextNode(bodyText));card.appendChild(p);});
-    if(battleJudgment?.source!=='Gemini'){const note=document.createElement('p');note.className='report-fallback-note';note.textContent='Geminiの判定に接続できなかったため、今回は能力値を使った簡易判定だよ。';card.appendChild(note);}
+    const statLine=document.createElement('div');statLine.className='battle-stat-line';
+    [[`${player.name} 攻撃`,player.stats?.attack], [`守備`,player.stats?.defense], [`速さ`,player.stats?.speed], [`${matchTurn}ターン`,'']].forEach(([text,value])=>{
+      const item=document.createElement('span');item.textContent=value===''?text:`${text} ${value}`;statLine.appendChild(item);
+    });
+    card.appendChild(statLine);
+    if(battleJudgment?.source!=='Gemini'){const note=document.createElement('p');note.className='report-fallback-note';note.textContent='Geminiに接続できなかったため、保存されたモンスター情報を使った簡易判定で記録したよ。';card.appendChild(note);}
     report.appendChild(card);
   }
 
@@ -1808,7 +2003,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
       const title=document.createElement('b');title.textContent=`${item.player||'PLAYER'} vs ${item.enemy||'ENEMY'}`;
       const date=document.createElement('small');date.style.color='#7185a8';date.textContent=` ／ ${item.date||''}`;
       const detail=document.createElement('small');detail.style.cssText='display:block;color:#91a4c4;font-size:9px;margin-top:4px';
-      detail.textContent=item.grade ? `モンスター評価 ${item.grade}ランク（${item.gradeScore??'—'}点）` : '対戦結果';
+      detail.textContent=item.grade ? `モンスター評価 ${['A','B','C','D','E'].includes(item.grade)?item.grade:rankFromScore(item.gradeScore)}ランク（${item.gradeScore??'—'}点）` : '対戦結果';
       left.append(title,date,detail);
       const right=document.createElement('b');right.className=item.result==='win'?'w':item.result==='loss'?'l':'d';right.textContent=item.result==='win'?'WIN':item.result==='loss'?'LOSE':'DRAW';row.append(left,right);list.appendChild(row);
     });
@@ -1957,19 +2152,31 @@ body.draw-mode .draw-workspace .section-head{display:none}
   async function importMonsterCode(){try{const incoming=decodeMonster($('monsterCodeText').value);if(!incoming||typeof incoming!=='object'||!incoming.name||!incoming.stats)throw new Error('このコードはモンスターデータではないみたい。');if(incoming.image&&(!String(incoming.image).startsWith('data:image/')||incoming.image.length>1800000))throw new Error('画像データが無効か、大きすぎるよ。');const m={...incoming,id:null,createdAt:new Date().toISOString()};ensureMonsterIdentity(m);m.name=safeText(m.name,'Imported Monster',24);m.stats={hp:clamp(m.stats.hp,40,160,96),attack:clamp(m.stats.attack,1,30,15),defense:clamp(m.stats.defense,1,24,9),speed:clamp(m.stats.speed,1,24,9)};if(monsters.some(x=>x.name===m.name&&x.image===m.image))throw new Error('同じモンスターはすでに図鑑にいるよ。');monsters.unshift(m);selectedBookMonster=m;await saveState();renderMonsterBook();renderMonsterDetail(m);$('monsterCodeStatus').textContent=`${m.name} を図鑑に追加したよ！`; }catch(error){$('monsterCodeStatus').textContent=error.message||'コードを読み込めなかったよ。';}}
 
   async function judgeMatchWithAI(){
-    const schema={type:'object',properties:{winner:{type:'string'},score_player:{type:'integer'},score_enemy:{type:'integer'},battle_story:{type:'string'},result_reason:{type:'string'},player_good_point:{type:'string'},enemy_good_point:{type:'string'},next_advice:{type:'string'},turns:{type:'integer'}},required:['winner','score_player','score_enemy','battle_story','result_reason','player_good_point','enemy_good_point','next_advice','turns']};
-    const prompt=`あなたはAIモンスター対戦ゲームの審判です。添付された2体の絵とプロフィールを両方見て、相性・姿・特徴・能力・必殺技を比較して勝敗を決めてください。\n\n左がプレイヤーのモンスター、右が相手です。プレイヤーをひいきせず、絵の上手さではなくモンスターとしての個性と戦闘上の説得力で判定します。能力値は参考情報であり、数値が高い方を自動的に勝たせてはいけません。相性がよければ低い能力の側が勝つこともあります。引き分けは本当に互角のときだけにしてください。\n\nプレイヤー：${JSON.stringify({name:player.name,epithet:player.epithet,species:player.species,element:player.element,description:player.description,traits:player.traits,special:player.specialName,specialDescription:player.specialDescription,stats:player.stats})}\n相手：${JSON.stringify({name:enemy.name,epithet:enemy.epithet,species:enemy.species,element:enemy.element,description:enemy.description||enemy.title,special:enemy.specialName||enemy.special,specialDescription:enemy.specialDescription,stats:enemy.stats})}\n\nwinnerは player / enemy / draw のいずれか。score_playerとscore_enemyは0〜100。battle_storyは戦いを想像できる自然な日本語で3〜5文。result_reason、両者の良い点、次のアドバイスはそれぞれ短く具体的に。turnsは3〜8。画像にない特徴を断定しすぎないでください。`;
+    const schema={type:'object',properties:{winner:{type:'string'},score_player:{type:'integer'},score_enemy:{type:'integer'},battle_story:{type:'string'},turns:{type:'integer'}},required:['winner','score_player','score_enemy','battle_story','turns']};
+    const prompt=`あなたは対戦モンスターゲームの審判兼バトル実況作家です。添付された2体の画像とプロフィールを比較し、相性・姿・特徴・能力・必殺技から自然な勝負を組み立て、勝敗を決めてください。
+
+左がプレイヤー、右が相手です。描かれていない特徴は断定せず、それぞれのモンスターの外見・属性・技を具体的な攻防に反映してください。能力値だけで勝者を決めず、相性や戦術を重視します。勝者はplayer / enemy / drawのいずれか。スコアは0〜100の整数。turnsは4〜7。
+
+最重要：battle_storyは評価コメントではなく、実際に目の前で試合を見ているような詳細な戦闘実況にしてください。日本語で6〜8文、合計350〜600文字程度。①両者が向かい合い間合いを測る導入、②先手の接近・攻撃、③相手の回避・防御または受け止め、④反撃と位置の入れ替わり、⑤それぞれの外見や属性を活かした技の応酬、⑥必殺技同士または大技の衝突、⑦押し合い・吹き飛び・体勢の立て直し、⑧最後の一撃と決着、を自然につなげてください。すべての項目を無理に詰め込まず、絵と設定に合う攻防にしてください。技名はプロフィールにあるものを優先し、勝手に別の必殺技名を作らないでください。単に「攻撃した」「勝った」と済ませず、どこからどう動き、何が当たり、相手がどう反応したかを書いてください。
+
+勝敗を説明する別枠の理由文や、評価コメント、良かった点、アドバイス、箇条書き、ランク評価は出力しないでください。勝敗と戦闘経過だけを書いてください。
+
+プレイヤー：${JSON.stringify({name:player.name,epithet:player.epithet,species:player.species,element:player.element,description:getExpandedMonsterDescription(player),traits:player.traits,special:player.specialName,specialDescription:player.specialDescription,stats:player.stats})}
+相手：${JSON.stringify({name:enemy.name,epithet:enemy.epithet,species:enemy.species,element:enemy.element,description:getExpandedMonsterDescription(enemy),traits:enemy.traits,special:enemy.specialName||enemy.special,specialDescription:enemy.specialDescription,stats:enemy.stats})}`;
     const input=[{type:'text',text:prompt}];
     for(const m of [player,enemy]){if(m?.image&&String(m.image).startsWith('data:image/')){const parts=m.image.split(',');input.push({type:'image',mime_type:parts[0].includes('jpeg')?'image/jpeg':'image/png',data:parts[1]});}}
-    const raw=await callGemini(input,schema,1050);
+    const raw=await callGemini(input,schema,1450);
     const winner=String(raw.winner||'').toLowerCase();
     if(!['player','enemy','draw'].includes(winner))throw new Error('AIの勝敗判定が読み取れませんでした。');
-    return {winner,scorePlayer:clamp(raw.score_player,0,100,50),scoreEnemy:clamp(raw.score_enemy,0,100,50),battleStory:safeText(raw.battle_story,'両者が能力をぶつけ合う接戦になった。',420),resultReason:safeText(raw.result_reason,'互いの特徴を活かした勝負だった。',220),playerGoodPoint:safeText(raw.player_good_point,'独自の特徴を活かしていた。',180),enemyGoodPoint:safeText(raw.enemy_good_point,'相手にも強みがあった。',180),nextAdvice:safeText(raw.next_advice,'別の特徴を加えて再挑戦してみよう。',180),turns:clamp(raw.turns,3,8,5),source:'Gemini'};
+    return {winner,scorePlayer:clamp(raw.score_player,0,100,50),scoreEnemy:clamp(raw.score_enemy,0,100,50),battleStory:safeText(raw.battle_story,'両者は距離を詰め、何度も攻撃をぶつけ合った。',900),turns:clamp(raw.turns,4,7,6),source:'Gemini'};
   }
   function fallbackMatchJudgment(){
     const p=scoreMonster(player)+(Math.random()-.5)*12,e=scoreMonster(enemy)+(Math.random()-.5)*12;
     const difference=p-e;const winner=Math.abs(difference)<2?'draw':difference>0?'player':'enemy';
-    return {winner,scorePlayer:Math.round(Math.max(1,Math.min(99,50+difference*1.4))),scoreEnemy:Math.round(Math.max(1,Math.min(99,50-difference*1.4))),battleStory:`${player.name}は${player.element}属性の力を活かして攻め、${enemy.name}も負けじと反撃。お互いの特徴がぶつかる展開となった。${winner==='player'?`${player.name}が最後に流れをつかんだ。`:winner==='enemy'?`${enemy.name}が相手の隙を突いて勝利した。`:'最後まで優劣がつかず、互角の結果となった。'}`,resultReason:'今回はモンスターの能力構成と相性をもとにした簡易判定だよ。',playerGoodPoint:`${player.element}属性と${player.specialName}が強み。`,enemyGoodPoint:`${enemy.name}も${enemy.element}属性の特徴を活かしていた。`,nextAdvice:'描く形や色、特徴を変えて、別の戦い方を試してみよう。',turns:5,source:'Fallback'};
+    const pName=player.name,eName=enemy.name,pType=player.element||'無',eType=enemy.element||'無';
+    const pMove=player.specialName||'全力の一撃',eMove=enemy.specialName||enemy.special||'反撃の技';
+    const battleStory=`${pName}と${eName}は向かい合い、互いの動きを探るようにゆっくりと距離を詰めた。先に動いた${pName}が${pType}の力をまとって飛び込み、鋭い攻撃を仕掛ける。${eName}は体勢を低くして攻撃を受け流し、間髪入れずに${eType}の力を使った反撃を放つ。両者は一度大きく離れたあと、再び中央へ駆け込み、攻撃と防御を何度も入れ替えながら激しくぶつかり合った。勝負を決めようと${pName}は「${pMove}」、${eName}も「${eMove}」を繰り出し、2つの力が正面から衝突して大きな衝撃が広がる。土煙が晴れると、${winner==='player'?pName:winner==='enemy'?eName:'2体'}が最後の体勢を立て直し、${winner==='draw'?'両者とも倒れずに立ち続け、勝負は引き分けとなった。':`${winner==='player'?eName:pName}が後ろへ押し戻され、${winner==='player'?pName:eName}が勝者として立っていた。`}`;
+    return {winner,scorePlayer:Math.round(Math.max(1,Math.min(99,50+difference*1.4))),scoreEnemy:Math.round(Math.max(1,Math.min(99,50-difference*1.4))),battleStory,turns:6,source:'Fallback'};
   }
 
   mountGameScreens();
