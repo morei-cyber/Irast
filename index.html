@@ -204,7 +204,16 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
 @media(max-width:680px){.master-cinema{height:360px;min-height:360px}.master-cinema .cinema-actor{width:43%;height:60%;bottom:15%}.master-cinema .cinema-actor.player{left:1%}.master-cinema .cinema-actor.enemy{right:1%}.cine-sun{width:62px;height:62px}}
 @media(prefers-reduced-motion:reduce){.master-cinema *{scroll-behavior:auto}}
 
-</style></head>
+</style>
+<style id="cleanBattleNoGauges">
+.battle-arena .fighters{min-height:0;gap:12px;align-items:stretch}
+.battle-arena .fighter{padding:13px 10px}
+.battle-arena .fighter-art{height:clamp(112px,20vw,176px);margin-bottom:9px}
+.battle-arena .fighter h3{font-size:15px;line-height:1.45}
+.battle-arena .fighter small{display:block;margin-top:4px}
+@media(max-width:600px){.battle-arena .fighters{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:5px}.battle-arena .fighter{padding:9px 5px}.battle-arena .fighter-art{height:112px}.battle-arena .fighter h3{font-size:12px}.battle-arena .versus{font-size:16px}}
+</style>
+</head>
 <body>
 <div class="app">
 <div class="page-view active" id="homePage">
@@ -286,7 +295,7 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
 <div class="tags" id="monsterTags"><span class="tag">鑑定待ち</span></div>
 <p class="description" id="monsterDescription">キャンバスに絵を描いて、Geminiで鑑定しよう。</p>
 <div class="stats" id="monsterStats">
-<div class="stat"><label>HP</label><strong>---</strong></div><div class="stat"><label>ATTACK</label><strong>---</strong></div><div class="stat"><label>DEFENSE</label><strong>---</strong></div><div class="stat"><label>SPEED</label><strong>---</strong></div>
+<div class="stat"><label>ATTACK</label><strong>---</strong></div><div class="stat"><label>DEFENSE</label><strong>---</strong></div><div class="stat"><label>SPEED</label><strong>---</strong></div>
 </div>
 <div class="special"><b id="specialName">必殺技：？？？</b><span id="specialDesc">鑑定すると必殺技が決まる。</span></div>
 </div>
@@ -340,15 +349,11 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
 </div>
 <div class="fighters">
 <div class="fighter">
-<div class="fighter-art" id="playerBattleArt">❔</div><h3 id="playerBattleName">YOUR MONSTER</h3><small>PLAYER</small>
-<div class="hp-shell"><div class="hp-fill player-hp" id="playerHpBar" style="width:100%"></div></div><div class="hp-text"><span>HP</span><span id="playerHpText">---</span></div>
-<div class="energy-shell"><div class="energy-fill" id="playerEnergyBar"></div></div><div class="hp-text"><span>必殺ゲージ</span><span id="playerEnergyText">0 / 100</span></div>
+<div class="fighter-art" id="playerBattleArt">❔</div><h3 id="playerBattleName">YOUR MONSTER</h3><small>きみのモンスター</small>
 </div>
 <div class="versus">VS</div>
 <div class="fighter">
 <div class="fighter-art" id="enemyBattleArt">👾</div><h3 id="enemyBattleName">ENEMY</h3><small id="enemyBattleType">CHALLENGER</small>
-<div class="hp-shell"><div class="hp-fill" id="enemyHpBar" style="width:100%"></div></div><div class="hp-text"><span>HP</span><span id="enemyHpText">---</span></div>
-<div class="energy-shell"><div class="energy-fill" id="enemyEnergyBar"></div></div><div class="hp-text"><span>必殺ゲージ</span><span id="enemyEnergyText">0 / 100</span></div>
 </div>
 </div>
 
@@ -371,6 +376,8 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // Small delay between automatic actions; required by the battle loop.
+  const sleep = (ms) => new Promise(resolve => window.setTimeout(resolve, ms));
   const canvas = $('drawCanvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const STORAGE_KEY = 'drawMonsterArena_v1';
@@ -761,7 +768,7 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     renderTags([player.species, player.element, ...player.traits], $('monsterTags'));
     $('monsterDescription').textContent = player.description;
     $('monsterStats').innerHTML = '';
-    [['HP',player.stats.hp],['ATTACK',player.stats.attack],['DEFENSE',player.stats.defense],['SPEED',player.stats.speed]].forEach(([label,value]) => {
+    [['ATTACK',player.stats.attack],['DEFENSE',player.stats.defense],['SPEED',player.stats.speed]].forEach(([label,value]) => {
       const box=document.createElement('div');box.className='stat';const l=document.createElement('label');l.textContent=label;const v=document.createElement('strong');v.textContent=value;box.append(l,v);$('monsterStats').appendChild(box);
     });
     $('specialName').textContent = '必殺技：' + player.specialName;
@@ -903,13 +910,7 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
   }
   function updateBattleUI() {
     if (!battle) return;
-    const pPct = Math.max(0, battle.playerHp / battle.playerMaxHp * 100);
-    const ePct = Math.max(0, battle.enemyHp / battle.enemyMaxHp * 100);
-    $('playerHpBar').style.width = pPct + '%'; $('enemyHpBar').style.width = ePct + '%';
-    $('playerHpText').textContent = `${Math.max(0, Math.round(battle.playerHp))} / ${battle.playerMaxHp}`;
-    $('enemyHpText').textContent = `${Math.max(0, Math.round(battle.enemyHp))} / ${battle.enemyMaxHp}`;
-    $('playerEnergyBar').style.width = battle.playerEnergy + '%'; $('enemyEnergyBar').style.width = battle.enemyEnergy + '%';
-    $('playerEnergyText').textContent = `${battle.playerEnergy} / 100`; $('enemyEnergyText').textContent = `${battle.enemyEnergy} / 100`;
+    // HP and special gauges are intentionally hidden; their values still drive the battle internally.
     $('turnLabel').textContent = battleActive ? `AUTO BATTLE　/　TURN ${matchTurn}` : (battleOver ? 'BATTLE FINISHED' : 'BATTLE READY');
   }
   async function startBattle() {
@@ -1048,23 +1049,22 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
   }
 
   function gradeDrawnMonster(result) {
-    const stats = player?.stats || {hp:96,attack:15,defense:9,speed:9};
+    const stats = player?.stats || {attack:15,defense:9,speed:9};
     const metrics = battle?.metrics || {};
     const statParts = {
-      HP: ((stats.hp - 80) / 40) * 100,
       攻撃: ((stats.attack - 10) / 12) * 100,
       守備: ((stats.defense - 5) / 11) * 100,
       速さ: ((stats.speed - 5) / 11) * 100
     };
-    const statPotential = statParts.HP * .22 + statParts.攻撃 * .28 + statParts.守備 * .25 + statParts.速さ * .25;
+    const statValues = Object.values(statParts);
+    const statPotential = statValues.reduce((sum, value) => sum + value, 0) / statValues.length;
     const playerDamage = Number(metrics.playerDamage || 0);
     const enemyDamage = Number(metrics.enemyDamage || 0);
     const totalDamage = playerDamage + enemyDamage;
     const damageShare = totalDamage > 0 ? playerDamage / totalDamage : .5;
-    const hpRatio = battle?.playerMaxHp ? Math.max(0, battle.playerHp) / battle.playerMaxHp : 0;
     const outcomeScore = result === 'win' ? 100 : result === 'draw' ? 64 : 28;
-    const battlePerformance = outcomeScore * .48 + damageShare * 100 * .32 + hpRatio * 100 * .20;
-    const score = Math.max(0, Math.min(100, Math.round(statPotential * .30 + battlePerformance * .70)));
+    const battlePerformance = outcomeScore * .60 + damageShare * 100 * .40;
+    const score = Math.max(0, Math.min(100, Math.round(statPotential * .35 + battlePerformance * .65)));
     const grades = 'CDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
     const index = Math.max(0, Math.min(grades.length - 1, Math.floor(score / 100 * grades.length)));
     const grade = grades[index];
@@ -1077,28 +1077,30 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     else if (score >= 62) verdict = '安定した実力。伸ばす部分が見えればさらに強くなる。';
     else if (score >= 45) verdict = '成長途中。能力の長所を活かす戦い方が鍵。';
     else verdict = '今回は苦戦。能力構成や戦い方を見直す余地がある。';
-    return {grade,score,statPotential:Math.round(statPotential),battlePerformance:Math.round(battlePerformance),damageShare, hpRatio, statParts, weakStat,strongStat, verdict,resultLabel};
+    return {grade,score,statPotential:Math.round(statPotential),battlePerformance:Math.round(battlePerformance),damageShare,statParts,weakStat,strongStat,verdict,resultLabel};
   }
 
   function buildPostMatchStory(result, evaluation) {
     const m = battle?.metrics || {};
     const pDmg = Number(m.playerDamage || 0), eDmg = Number(m.enemyDamage || 0);
-    const pHp = Math.max(0, Math.round(battle?.playerHp || 0));
-    const eHp = Math.max(0, Math.round(battle?.enemyHp || 0));
     const outcome = result === 'win' ? `${player.name}の勝利` : result === 'loss' ? `${enemy.name}の勝利` : '引き分け';
     const opening = `${player.name}は${enemy.name}と${matchTurn}ターンにわたる自動バトルを展開。結果は${outcome}となった。`;
     let battleFlow;
-    if (pDmg > eDmg * 1.15) battleFlow = `与えたダメージは${pDmg}、受けたダメージは${eDmg}。${player.name}が攻めの主導権を握る時間が長く、相手のHPを大きく削った。`;
+    if (pDmg > eDmg * 1.15) battleFlow = `与えたダメージは${pDmg}、受けたダメージは${eDmg}。${player.name}が攻めの主導権を握り、相手を追い詰める展開だった。`;
     else if (eDmg > pDmg * 1.15) battleFlow = `与えたダメージは${pDmg}、受けたダメージは${eDmg}。${enemy.name}の攻撃が上回り、${player.name}は守勢に回る展開となった。`;
-    else battleFlow = `与えたダメージは${pDmg}、受けたダメージは${eDmg}。攻防は拮抗し、一つの判断や一撃が流れを左右する接戦だった。`;
+    else battleFlow = `与えたダメージは${pDmg}、受けたダメージは${eDmg}。攻防は拮抗し、一つの一撃が流れを左右する接戦だった。`;
     const specials = `必殺技は${player.name}が${m.playerSpecials||0}回、${enemy.name}が${m.enemySpecials||0}回。クリティカルはそれぞれ${m.playerCrits||0}回、${m.enemyCrits||0}回発生した。`;
-    const ending = `最終HPは${player.name}が${pHp}/${battle.playerMaxHp}、${enemy.name}が${eHp}/${battle.enemyMaxHp}。`;
+    const ending = result === 'win'
+      ? `${player.name}が最後まで攻めの勢いを保ち、勝負を決めた。`
+      : result === 'loss'
+        ? `${enemy.name}が最後の攻防を制し、勝利をつかんだ。`
+        : `最後まで決定打が出ず、両者譲らないまま引き分けとなった。`;
     const analysis = `描いたモンスターの評価は${evaluation.grade}ランク（${evaluation.score}/100）。最も高い能力は${evaluation.strongStat}、今後の伸びしろは${evaluation.weakStat}。${evaluation.verdict}`;
     const advice = result === 'win'
       ? `勝利を再現するには、${evaluation.strongStat}の強みを維持しながら${evaluation.weakStat}を補うのが次の目標。`
       : result === 'draw'
         ? `次は${evaluation.weakStat}を補強し、終盤に相手を上回る決定力を作りたい。`
-        : `次の挑戦では${evaluation.weakStat}を補い、受けるダメージを減らすか、攻撃を当てる回数を増やしたい。`;
+        : `次の挑戦では${evaluation.weakStat}を補い、攻撃を当てる回数を増やすか、相手の攻勢を崩す工夫をしたい。`;
     return {opening,battleFlow,specials,ending,analysis,advice,summary:[opening,battleFlow,specials,ending,analysis,advice].join(' ')};
   }
 
@@ -1147,7 +1149,7 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     const card = document.createElement('section'); card.className = 'battle-assessment';
     const note = document.createElement('p'); note.textContent = '評価対象は描いたモンスター。絵の上手さではなく、鑑定された能力値と今回の実戦結果から算出しています。Cが基礎ランク、Zが最高ランクです。'; card.appendChild(note);
     const stats = document.createElement('div'); stats.className = 'battle-stat-line';
-    [['HP',player.stats.hp],['攻撃',player.stats.attack],['守備',player.stats.defense],['速さ',player.stats.speed]].forEach(([name,value])=>{const chip=document.createElement('span');chip.textContent=`${name} ${value}`;stats.appendChild(chip);});
+    [['攻撃',player.stats.attack],['守備',player.stats.defense],['速さ',player.stats.speed]].forEach(([name,value])=>{const chip=document.createElement('span');chip.textContent=`${name} ${value}`;stats.appendChild(chip);});
     card.appendChild(stats);
     const recapTitle = document.createElement('h3'); recapTitle.textContent = '⚔️ 試合後の振り返り'; card.appendChild(recapTitle);
     [[ '試合の流れ', recap.opening + ' ' + recap.battleFlow ],[ '決め手と攻防', recap.specials + ' ' + recap.ending ],[ 'モンスター分析', recap.analysis ],[ '次の課題', recap.advice ]].forEach(([heading,body])=>{
@@ -1164,7 +1166,7 @@ body{color:var(--text);background-color:#f5efe2;background-image:radial-gradient
     const loading = document.createElement('p'); loading.textContent='Geminiが試合の見どころを追加分析中…'; extra.appendChild(loading); report.appendChild(extra);
     const logText = currentLogs.slice(-18).map((entry,i)=>`${i+1}. ${entry.text}`).join('\n');
     const m = battle?.metrics || {};
-    const prompt = `あなたは対戦ゲームの熱い実況解説者です。以下の確定情報だけを使って、日本語の短い追加コメントを書いてください。勝敗・ランク・数値・技の使用回数を変更したり、新しい出来事を創作したりしてはいけません。絵の上手さを評価せず、モンスターの実戦性能を説明します。\nプレイヤー：${player.name}\n敵：${enemy.name}\n確定結果：${winner}（${result==='win'?'プレイヤー勝利':result==='loss'?'敵の勝利':'引き分け'}）\n描いたモンスターの評価：${evaluation.grade}ランク、${evaluation.score}/100点（Cが基礎、Zが最高）\n能力：HP${player.stats.hp} 攻撃${player.stats.attack} 守備${player.stats.defense} 速さ${player.stats.speed}\nプレイヤー与ダメージ：${m.playerDamage||0}、敵与ダメージ：${m.enemyDamage||0}\n必殺技：プレイヤー${m.playerSpecials||0}回、敵${m.enemySpecials||0}回。クリティカル：プレイヤー${m.playerCrits||0}回、敵${m.enemyCrits||0}回\n戦闘ログ：\n${logText}\nheadlineは短い見出し、summaryは2文以内、highlightsはログで裏付けられる見どころを2〜3個、quoteは実況者の一言。`;
+    const prompt = `あなたは対戦ゲームの熱い実況解説者です。以下の確定情報だけを使って、日本語の短い追加コメントを書いてください。勝敗・ランク・数値・技の使用回数を変更したり、新しい出来事を創作したりしてはいけません。絵の上手さを評価せず、モンスターの実戦性能を説明します。\nプレイヤー：${player.name}\n敵：${enemy.name}\n確定結果：${winner}（${result==='win'?'プレイヤー勝利':result==='loss'?'敵の勝利':'引き分け'}）\n描いたモンスターの評価：${evaluation.grade}ランク、${evaluation.score}/100点（Cが基礎、Zが最高）\n能力：攻撃${player.stats.attack} 守備${player.stats.defense} 速さ${player.stats.speed}\nプレイヤー与ダメージ：${m.playerDamage||0}、敵与ダメージ：${m.enemyDamage||0}\n必殺技：プレイヤー${m.playerSpecials||0}回、敵${m.enemySpecials||0}回。クリティカル：プレイヤー${m.playerCrits||0}回、敵${m.enemyCrits||0}回\n戦闘ログ：\n${logText}\nheadlineは短い見出し、summaryは2文以内、highlightsはログで裏付けられる見どころを2〜3個、quoteは実況者の一言。`;
     try {
       const data = await callGemini([{type:'text',text:prompt}],reportSchema);
       extra.innerHTML = '';
