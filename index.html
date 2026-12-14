@@ -605,6 +605,23 @@ body.draw-mode .draw-workspace .section-head{display:none}
 @keyframes battlePageEnter{from{opacity:0;transform:scale(.985) translateY(12px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 @keyframes resultPageEnter{0%{opacity:0;transform:translateY(24px) scale(.985);filter:blur(4px)}65%{opacity:1;transform:translateY(-3px) scale(1.005);filter:none}100%{opacity:1;transform:none}}
 @media(max-width:620px){#battlePage .live-battle-arena{min-height:calc(100svh - 170px)}#battlePage .clash-field{height:clamp(300px,52svh,430px);min-height:300px}#battlePage .clash-fighter{width:41%;height:80%}}
+
+/* Dedicated pixel-art fight renderer. The characters are the user's actual monster drawings. */
+#clashField.canvas-battle-mode{background:#0b1b2b;isolation:isolate;}
+#clashField.canvas-battle-mode>.clash-fighter,
+#clashField.canvas-battle-mode>.clash-vs,
+#clashField.canvas-battle-mode>.clash-impact,
+#clashField.canvas-battle-mode>.clash-dust{display:none!important;}
+#battleCanvas{position:absolute;inset:0;z-index:12;display:block;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;}
+.clash-stage.canvas-cinematic{padding:12px;background:linear-gradient(135deg,#10283b,#183b4d 52%,#18253c);border-color:#d4ae62;box-shadow:0 0 0 2px #111b2c,0 12px 36px #0008;color:#fff2ce;}
+.clash-stage.canvas-cinematic .clash-heading{color:#f3d58e;letter-spacing:.18em;}
+.clash-stage.canvas-cinematic .clash-heading b{background:#281f32;color:#ffdc91;border-color:#9b7441;}
+.clash-stage.canvas-cinematic .clash-field{height:clamp(340px,54vw,530px);min-height:340px;border:2px solid #d5b36c;background:#0a1a2a;}
+.clash-stage.canvas-cinematic .clash-caption{min-height:56px;background:#152d42;border:1px solid #8a7044;color:#fff2cf;font-size:clamp(13px,2.1vw,16px);}
+.clash-stage.canvas-cinematic .clash-progress{background:#1e3447;border-color:#8a7044;}
+.clash-stage.canvas-cinematic .clash-progress i{background:linear-gradient(90deg,#ffce6a,#ff704e,#f4dc8a);}
+@media(max-width:620px){.clash-stage.canvas-cinematic{padding:7px}.clash-stage.canvas-cinematic .clash-field{height:clamp(310px,78vw,430px);min-height:310px}}
+
 </style>
 
 </head>
@@ -791,6 +808,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
   <div class="clash-stage" id="clashStage" hidden aria-label="モンスター同士のバトル">
     <div class="clash-heading"><span>MONSTER CLASH</span><b id="clashRoundLabel">BATTLE START</b></div>
     <div class="clash-field" id="clashField">
+      <canvas id="battleCanvas" aria-label="バトルアニメーション" role="img"></canvas>
       <div class="clash-sunburst"></div><div class="clash-speedlines"></div>
       <div class="clash-fighter clash-player" id="clashPlayer"><div class="clash-shadow"></div><div class="clash-monster" id="clashPlayerArt">👾</div><div class="clash-nameplate" id="clashPlayerName">PLAYER</div></div>
       <div class="clash-vs" id="clashVs">VS</div>
@@ -1730,37 +1748,312 @@ body.draw-mode .draw-workspace .section-head{display:none}
   function battleStorySentences(story){
     return String(story||'').match(/[^。！？]+[。！？]?/g)?.map(x=>x.trim()).filter(Boolean)||[];
   }
-  async function playClashSequence(result,judgment){
-    const stage=$('clashStage');if(!stage)return;
-    renderClashFighter('clashPlayerArt','clashPlayerName',player,'player');
-    renderClashFighter('clashEnemyArt','clashEnemyName',enemy,'enemy');
-    stage.hidden=false;
-    const lines=battleStorySentences(judgment?.battleStory);
-    const line=(index,fallback)=>lines[index]||fallback;
-    setClashPhase(stage,'entrance','2体のモンスターが戦場に現れた。互いに向かい合い、相手の動きをうかがう…','ENCOUNTER',5);
-    await sleep(850);
-    setClashPhase(stage,'approach',line(0,'両者が一気に間合いを詰める！'),'RUSH IN',17);
-    await sleep(760);
-    setClashPhase(stage,'impact','ドゴォッ！！ 2体の体が正面から激突！','FIRST CLASH',29);
-    await sleep(620);
-    setClashPhase(stage,'player-hit',line(1,'先手を取ったモンスターが鋭い攻撃を叩き込む！'),'FIRST ATTACK',42);
-    await sleep(690);
-    setClashPhase(stage,'enemy-hit',line(2,'相手も負けじと反撃し、攻防が入れ替わる！'),'COUNTER',55);
-    await sleep(690);
-    setClashPhase(stage,'special-clash',line(3,'両者の力がぶつかり、戦場に衝撃が走る！'),'POWER CLASH',70);
-    await sleep(840);
-    setClashPhase(stage,'player-hit',line(4,'激しい攻防が続き、両者とも一歩も譲らない！'),'LAST EXCHANGE',81);
-    await sleep(620);
-    if(result==='win'){
-      setClashPhase(stage,'finish-player',line(5,`${player.name}が最後の一撃を放つ！`),'FINISH!',92);
-    }else if(result==='loss'){
-      setClashPhase(stage,'finish-enemy',line(5,`${enemy.name}が最後の一撃を放つ！`),'FINISH!',92);
-    }else{
-      setClashPhase(stage,'finish-draw',line(5,'最後の衝突のあと、両者が同時に距離を取った！'),'FINAL CLASH',92);
+  function battleElementColor(monster) {
+    const key = [monster?.element, monster?.species, ...(monster?.traits || []), monster?.specialName, monster?.special].join(' ');
+    if (/炎|火|fire|flame|lava/i.test(key)) return '#ff633d';
+    if (/水|氷|ice|water|frost|snow/i.test(key)) return '#59d9ff';
+    if (/雷|電|thunder|electric|volt/i.test(key)) return '#ffe45f';
+    if (/草|木|葉|plant|wood|leaf/i.test(key)) return '#8de36d';
+    if (/風|wind|air/i.test(key)) return '#a5f1dd';
+    if (/闇|影|dark|shadow|毒|poison/i.test(key)) return '#b89aff';
+    if (/光|聖|light|holy/i.test(key)) return '#fff0a8';
+    if (/土|岩|stone|earth|rock/i.test(key)) return '#d5a36f';
+    return '#9ed9ff';
+  }
+
+  function loadBattleSprite(monster) {
+    return new Promise(resolve => {
+      if (!monster?.image || typeof Image === 'undefined') return resolve(null);
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => resolve(null);
+      image.src = monster.image;
+      if (image.complete && image.naturalWidth) resolve(image);
+    });
+  }
+
+  function makeBattleFighter(monster, side, image) {
+    return {
+      monster, image, side, x: side === 'player' ? .19 : .81, y: 0,
+      sx: 1, sy: 1, rot: 0, alpha: 0, glow: 0,
+      color: battleElementColor(monster), name: String(monster?.name || (side === 'player' ? 'PLAYER' : 'ENEMY'))
+    };
+  }
+
+  function battleEase(t) { return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2; }
+  function battleLerp(a,b,t) { return a + (b-a)*t; }
+
+  function drawBattleScene(scene) {
+    const canvas = $('battleCanvas');
+    if (!canvas || !scene) return;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pw = Math.round(w*dpr), ph = Math.round(h*dpr);
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    const c = canvas.getContext('2d');
+    c.setTransform(dpr,0,0,dpr,0,0);
+    c.clearRect(0,0,w,h);
+    const now = performance.now();
+    const idle = Math.sin(now/190)*.012;
+    const shake = scene.shake || 0;
+    c.save();
+    if (shake > 0) c.translate((Math.sin(now/19)*shake),(Math.cos(now/23)*shake*.65));
+    const zoom=1+(scene.zoom||0); if(zoom!==1){c.translate(w/2,h/2);c.scale(zoom,zoom);c.translate(-w/2,-h/2);}
+
+    // Arena backdrop: layered spotlights and a clear ground plane, not a flat web-card.
+    const bg = c.createLinearGradient(0,0,0,h);
+    bg.addColorStop(0,'#10273b'); bg.addColorStop(.55,'#21495a'); bg.addColorStop(1,'#111d31');
+    c.fillStyle=bg; c.fillRect(0,0,w,h);
+    for (let i=0;i<9;i++) {
+      const x=w*(.08+i*.105);
+      c.save(); c.globalAlpha=.12;
+      c.fillStyle=i%2?'#6fbfd0':'#f8d28b';
+      c.beginPath(); c.moveTo(x,0); c.lineTo(x+w*.105,h*.77); c.lineTo(x-w*.105,h*.77); c.closePath(); c.fill(); c.restore();
     }
-    await sleep(1120);
-    setClashPhase(stage,'settle',result==='draw'?'土煙が晴れる。2体はまだ立っている…':'土煙が晴れる。勝負の行方が明らかになる…','RESULT INCOMING',100);
-    await sleep(760);
+    const glow=c.createRadialGradient(w*.5,h*.63,5,w*.5,h*.63,w*.53);
+    glow.addColorStop(0,'#e0bd7645'); glow.addColorStop(1,'#07152500'); c.fillStyle=glow;c.fillRect(0,0,w,h);
+    c.fillStyle='#10182a'; c.fillRect(0,h*.82,w,h*.18);
+    c.fillStyle='#cba66c'; c.fillRect(0,h*.82,w,2);
+    c.globalAlpha=.2; c.strokeStyle='#f7e0a4'; c.lineWidth=1;
+    for(let x=0;x<w;x+=Math.max(26,w/18)){c.beginPath();c.moveTo(x,h*.82);c.lineTo(x-15,h);c.stroke();}
+    c.globalAlpha=1;
+
+    // Kinetic lines appear only during rushes and special moves.
+    if (scene.speed > 0) {
+      c.save(); c.globalAlpha=Math.min(.5,scene.speed*.45); c.strokeStyle='#d9f4ff'; c.lineWidth=2;
+      for(let i=0;i<15;i++){const y=((i*37+now*.8*scene.speed)%h);c.beginPath();c.moveTo(0,y);c.lineTo(w*.18,y-8);c.stroke();c.beginPath();c.moveTo(w,y);c.lineTo(w*.82,y-8);c.stroke();}
+      c.restore();
+    }
+
+    drawFighter(scene.player, w,h,idle);
+    drawFighter(scene.enemy, w,h,-idle);
+    drawBattleEffect(c,scene,w,h,now);
+    if(scene.flash>0){c.fillStyle=`rgba(255,248,220,${scene.flash*.58})`;c.fillRect(0,0,w,h);}
+    if(scene.particles?.length){
+      const elapsed=(now-scene.particleStart)/1000;
+      scene.particles.forEach(p=>{const t=Math.min(1,elapsed/p.life);if(t>=1)return;c.globalAlpha=1-t;c.fillStyle=p.color;c.beginPath();c.arc(p.x*w+p.vx*w*elapsed,p.y*h+p.vy*h*elapsed,Math.max(1,p.size*(1-t)),0,Math.PI*2);c.fill();});
+    }
+    // Combatant name labels sit inside the arena, above the sprites.
+    c.textAlign='center';c.font=`900 ${Math.max(10,Math.min(15,w*.018))}px system-ui,sans-serif`;
+    [scene.player,scene.enemy].forEach(f=>{c.globalAlpha=f.alpha;c.fillStyle='#fff2cf';c.shadowColor='#000';c.shadowBlur=5;c.fillText(f.name, f.x*w, h*.16+f.y*h*.08);c.shadowBlur=0;});
+    c.restore();
+  }
+
+  function drawFighter(f,w,h,idle) {
+    if(!f || f.alpha<=0) return;
+    const c = $('battleCanvas').getContext('2d');
+    const x=f.x*w, baseline=h*(.82+f.y*.32), maxW=w*.34*f.sx, maxH=h*.66*f.sy;
+    c.save();
+    c.globalAlpha=f.alpha;
+    // Shadow moves with the creature, making jumps and knockback readable.
+    c.fillStyle='#03091399';c.beginPath();c.ellipse(x, h*.825, w*.105*Math.max(.5,1-Math.abs(f.y)), h*.022,0,0,Math.PI*2);c.fill();
+    if(f.glow>0){const aura=c.createRadialGradient(x,baseline-maxH*.52,2,x,baseline-maxH*.52,maxW*.78);aura.addColorStop(0,f.color+'88');aura.addColorStop(1,f.color+'00');c.globalAlpha=f.alpha*f.glow*.72;c.fillStyle=aura;c.beginPath();c.arc(x,baseline-maxH*.52,maxW*.78,0,Math.PI*2);c.fill();c.globalAlpha=f.alpha;}
+    c.translate(x,baseline+Math.sin(performance.now()/190+(f.side==='player'?0:1))*h*.008);
+    c.rotate(f.rot);
+    const flip=f.side==='enemy'?-1:1;
+    c.scale(flip,1);
+    if(f.image && f.image.naturalWidth){
+      const ar=f.image.naturalWidth/f.image.naturalHeight;
+      let dw=maxW,dh=dw/ar;if(dh>maxH){dh=maxH;dw=dh*ar;}
+      c.imageSmoothingEnabled=false;
+      c.shadowColor='#020916';c.shadowBlur=10;c.shadowOffsetY=5;
+      c.drawImage(f.image,-dw/2,-dh,dw,dh);
+    } else {
+      c.font=`${Math.min(maxW,maxH)*.8}px serif`;c.textAlign='center';c.textBaseline='bottom';c.fillText(f.monster?.emoji||'👾',0,0);
+    }
+    c.restore();
+  }
+
+  function battleElementLabel(monster) {
+    const raw=[monster?.element,monster?.species,...(Array.isArray(monster?.traits)?monster.traits:[]),monster?.specialName,monster?.special].filter(Boolean).join(' ');
+    if(/炎|火|fire|flame|lava/i.test(raw)) return 'fire';
+    if(/水|water|wave|tide/i.test(raw)) return 'water';
+    if(/氷|ice|frost|snow/i.test(raw)) return 'ice';
+    if(/雷|電|thunder|electric|volt/i.test(raw)) return 'thunder';
+    if(/草|木|葉|plant|wood|leaf|flower/i.test(raw)) return 'leaf';
+    if(/風|wind|air/i.test(raw)) return 'wind';
+    if(/毒|poison|acid/i.test(raw)) return 'poison';
+    if(/闇|影|dark|shadow/i.test(raw)) return 'dark';
+    if(/光|聖|light|holy/i.test(raw)) return 'light';
+    if(/土|岩|stone|earth|rock/i.test(raw)) return 'earth';
+    return 'arcane';
+  }
+
+  function drawElementProjectile(c,element,color,x,y,r,dir=1,now=0) {
+    c.save(); c.translate(x,y); c.rotate(Math.sin(now/75)*.08); c.globalCompositeOperation='lighter';
+    c.shadowColor=color; c.shadowBlur=r*.9;
+    c.fillStyle=color; c.strokeStyle=color; c.lineWidth=Math.max(2,r*.16); c.lineCap='round'; c.lineJoin='round';
+    // Every element has its own readable silhouette rather than sharing a generic laser orb.
+    if(element==='fire'){
+      for(let i=0;i<3;i++){const dx=(i-1)*r*.3;c.beginPath();c.moveTo(dx-r*.22,r*.45);c.quadraticCurveTo(dx-r*.48,-r*.02,dx,-r*(.85+(i%2)*.2));c.quadraticCurveTo(dx+r*.42,-r*.1,dx+r*.22,r*.45);c.closePath();c.fill();}
+      c.fillStyle='#fff5bd';c.beginPath();c.ellipse(0,r*.18,r*.2,r*.34,0,0,Math.PI*2);c.fill();
+    } else if(element==='water'){
+      c.beginPath();c.moveTo(-dir*r,-r*.12);c.quadraticCurveTo(-r*.35,-r*.95,r*.04,-r*.18);c.quadraticCurveTo(r*.45,r*.55,dir*r,r*.05);c.quadraticCurveTo(r*.38,r*.8,0,r*.62);c.quadraticCurveTo(-r*.35,r*.48,-dir*r,-r*.12);c.fill();
+      c.strokeStyle='#e7fbff';c.lineWidth=Math.max(1,r*.1);c.beginPath();c.arc(0,0,r*.45,Math.PI*1.05,Math.PI*1.9);c.stroke();
+    } else if(element==='thunder'){
+      c.strokeStyle='#fff8b0';c.lineWidth=Math.max(3,r*.23);c.beginPath();c.moveTo(-dir*r,-r*.4);c.lineTo(-dir*r*.12,-r*.06);c.lineTo(-dir*r*.42,r*.02);c.lineTo(dir*r*.22,r*.48);c.lineTo(dir*r*.05,r*.12);c.lineTo(dir*r*.55,-r*.18);c.stroke();
+      c.strokeStyle=color;c.lineWidth=Math.max(2,r*.13);c.beginPath();c.moveTo(-dir*r*.7,r*.35);c.lineTo(-dir*r*.18,r*.05);c.lineTo(dir*r*.72,-r*.5);c.stroke();
+    } else if(element==='leaf'){
+      for(let i=0;i<3;i++){c.save();c.rotate((i-1)*.6);c.beginPath();c.ellipse(0,0,r*.24,r*.62,0,0,Math.PI*2);c.fill();c.strokeStyle='#eaffcf';c.lineWidth=1.5;c.beginPath();c.moveTo(0,-r*.5);c.lineTo(0,r*.5);c.stroke();c.restore();}
+    } else if(element==='wind'){
+      for(let i=0;i<3;i++){c.globalAlpha=.9-i*.2;c.beginPath();c.ellipse(0,0,r*(.35+i*.2),r*(.2+i*.13),0,-.7,Math.PI*1.35);c.stroke();}
+      c.globalAlpha=1;c.beginPath();c.arc(0,0,r*.13,0,Math.PI*2);c.fill();
+    } else if(element==='ice'){
+      for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);c.beginPath();c.moveTo(0,-r);c.lineTo(r*.22,-r*.18);c.lineTo(0,r*.28);c.lineTo(-r*.22,-r*.18);c.closePath();c.fill();c.restore();}
+      c.fillStyle='#fff';c.beginPath();c.arc(0,0,r*.16,0,Math.PI*2);c.fill();
+    } else if(element==='earth'){
+      for(let i=0;i<3;i++){c.save();c.rotate((i-1)*.7);c.beginPath();c.moveTo(0,-r*.68);c.lineTo(r*.36,-r*.06);c.lineTo(r*.25,r*.48);c.lineTo(-r*.28,r*.38);c.lineTo(-r*.4,-r*.12);c.closePath();c.fill();c.restore();}
+    } else if(element==='poison'){
+      for(let i=0;i<4;i++){const a=i*Math.PI/2,rr=r*.28;c.beginPath();c.arc(Math.cos(a)*rr,Math.sin(a)*rr,r*(.18+(i%2)*.04),0,Math.PI*2);c.fill();}
+      c.fillStyle='#eaffc6';c.beginPath();c.arc(-r*.1,-r*.1,r*.12,0,Math.PI*2);c.fill();
+    } else if(element==='light'||element==='dark'){
+      c.beginPath();for(let i=0;i<12;i++){const a=i*Math.PI/6,rr=i%2?r*.38:r;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}c.closePath();c.fill();
+      c.strokeStyle=element==='light'?'#fff':'#e4d5ff';c.lineWidth=2;c.beginPath();c.arc(0,0,r*.62,0,Math.PI*2);c.stroke();
+    } else {
+      c.beginPath();c.arc(0,0,r*.65,0,Math.PI*2);c.fill();c.fillStyle='#fff8dd';c.beginPath();c.arc(-r*.18,-r*.18,r*.2,0,Math.PI*2);c.fill();
+    }
+    c.restore();
+  }
+
+  function drawBattleEffect(c,scene,w,h,now) {
+    const fx=scene.effect;if(!fx)return;
+    const t=Math.max(0,Math.min(1,fx.progress||0));
+    c.save();c.globalCompositeOperation='lighter';
+    const cx=(fx.x??.5)*w,cy=(fx.y??.55)*h;
+    if(fx.kind==='charge'){
+      const f=fx.side==='player'?scene.player:scene.enemy;const x=f.x*w,y=h*.52+f.y*h*.1;
+      const element=battleElementLabel(f.monster);
+      c.globalAlpha=.24+(Math.sin(now/55)+1)*.12;c.fillStyle=f.color;c.beginPath();c.arc(x,y,18+t*42,0,Math.PI*2);c.fill();
+      for(let i=0;i<10;i++){const a=i*Math.PI/5+now/140,r=25+t*42;c.fillStyle=f.color;c.fillRect(x+Math.cos(a)*r-2,y+Math.sin(a)*r-2,4,4);}
+      if(element==='fire'){drawElementProjectile(c,'fire',f.color,x,y,18+t*8,1,now);}
+    } else if(fx.kind==='slash'){
+      const x1=fx.side==='player'?.28*w:.72*w,x2=fx.side==='player'?.68*w:.32*w;
+      c.strokeStyle=fx.color;c.lineWidth=8*(1-t*.5);c.globalAlpha=Math.sin(t*Math.PI)*.95;c.beginPath();c.moveTo(x1+(x2-x1)*t*.5,cy+30);c.quadraticCurveTo(cx,cy-82,cx+(x2-x1)*t*.5,cy-25);c.stroke();
+      c.strokeStyle='#fff8df';c.lineWidth=2.5;c.beginPath();c.moveTo(x1,cy+20);c.lineTo(x1+(x2-x1)*t,cy-42);c.stroke();
+    } else if(fx.kind==='element-shot'){
+      const x=battleLerp(fx.fromX*w,fx.toX*w,t),y=battleLerp(fx.fromY*h,fx.toY*h,t),r=Math.max(20,Math.min(w,h)*.075)+Math.sin(t*Math.PI)*17;
+      c.globalAlpha=.35;c.strokeStyle=fx.color;c.lineWidth=r*.8;c.beginPath();c.moveTo(fx.fromX*w,fx.fromY*h);c.lineTo(x,y);c.stroke();
+      drawElementProjectile(c,fx.element||'arcane',fx.color||'#fff',x,y,r,fx.dir||1,now);
+    } else if(fx.kind==='dual-special'){
+      const px=battleLerp(.23,.5,t)*w,ex=battleLerp(.77,.5,t)*w,y=h*.53,r=Math.max(28,Math.min(w,h)*.105)+Math.sin(t*Math.PI)*20;
+      c.globalAlpha=.25;c.lineWidth=r*.65;c.strokeStyle=fx.playerColor;c.beginPath();c.moveTo(.23*w,y);c.lineTo(px,y);c.stroke();
+      c.strokeStyle=fx.enemyColor;c.beginPath();c.moveTo(.77*w,y);c.lineTo(ex,y);c.stroke();
+      drawElementProjectile(c,fx.playerElement,fx.playerColor,px,y,r,1,now);
+      drawElementProjectile(c,fx.enemyElement,fx.enemyColor,ex,y,r,-1,now+35);
+      if(t>.76){const a=(t-.76)/.24;c.globalAlpha=a;c.strokeStyle='#fff8cc';c.lineWidth=8*(1-a)+2;c.beginPath();c.arc(w*.5,y,28+a*Math.min(w,h)*.38,0,Math.PI*2);c.stroke();c.fillStyle=`rgba(255,245,200,${a*.28})`;c.fillRect(0,0,w,h);}
+    } else if(fx.kind==='impact'||fx.kind==='clash'){
+      const radius=(fx.kind==='clash'?22:12)+t*(Math.min(w,h)*.28);
+      c.globalAlpha=1-t;c.strokeStyle=fx.color||'#fff1aa';c.lineWidth=9*(1-t)+1;c.beginPath();c.arc(cx,cy,radius,0,Math.PI*2);c.stroke();
+      c.strokeStyle='#fff7d1';c.lineWidth=3;
+      for(let i=0;i<16;i++){const a=i*Math.PI/8,r1=radius*.42,r2=radius*(1.2+(i%3)*.2);c.beginPath();c.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);c.stroke();}
+      c.globalAlpha=(1-t)*.9;c.fillStyle='#fff8dc';c.beginPath();c.arc(cx,cy,Math.max(2,radius*.23),0,Math.PI*2);c.fill();
+    } else if(fx.kind==='beam'){
+      const startX=fx.side==='player'?.22*w:.78*w,endX=fx.side==='player'?.78*w:.22*w;
+      const x=battleLerp(startX,endX,t);c.strokeStyle=fx.color;c.lineWidth=9+Math.sin(t*30)*4;c.globalAlpha=.8;c.beginPath();c.moveTo(startX,h*.53);c.lineTo(x,h*.53);c.stroke();
+      c.strokeStyle='#fff9dc';c.lineWidth=2.5;c.beginPath();c.moveTo(startX,h*.53);c.lineTo(x,h*.53);c.stroke();
+    }
+    c.restore();
+  }
+
+  function battleBurst(scene,x,y,color,count=22) {
+    const particles=[];
+    for(let i=0;i<count;i++){const a=Math.PI*2*i/count+(i%3)*.11,spd=.12+(i%5)*.035;particles.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:.45+(i%4)*.12,size:2+(i%4)*1.3,color:i%5===0?'#fff7d2':color});}
+    scene.particles=particles;scene.particleStart=performance.now();
+  }
+
+  function tweenBattleScene(scene,targets,duration,effect,shake=0) {
+    return new Promise(resolve=>{
+      const from={player:{...scene.player},enemy:{...scene.enemy}};
+      const start=performance.now();scene.shake=shake;
+      const frame=now=>{
+        const t=Math.min(1,(now-start)/duration),e=battleEase(t);
+        for(const side of ['player','enemy']){
+          const target=targets[side]||{};
+          Object.keys(target).forEach(k=>{scene[side][k]=battleLerp(Number(from[side][k]??0),Number(target[k]),e);});
+        }
+        if(effect){scene.effect={...effect,progress:t};scene.zoom=(effect.kind==='dual-special'?.06:effect.kind==='impact'||effect.kind==='clash'?.035:.012)*Math.sin(t*Math.PI);scene.flash=(effect.kind==='dual-special'?.22:effect.kind==='impact'||effect.kind==='clash'?.1:0)*Math.sin(t*Math.PI);}else{scene.zoom=0;scene.flash=0;}
+        drawBattleScene(scene);
+        if(t<1)requestAnimationFrame(frame);else{scene.effect=null;scene.shake=0;scene.zoom=0;scene.flash=0;drawBattleScene(scene);resolve();}
+      };
+      requestAnimationFrame(frame);
+    });
+  }
+
+  async function playClashSequence(result,judgment){
+    const stage=$('clashStage'),field=$('clashField');if(!stage||!field)return;
+    stage.hidden=false;stage.classList.add('canvas-cinematic');field.classList.add('canvas-battle-mode');
+    const pImage=await loadBattleSprite(player),eImage=await loadBattleSprite(enemy);
+    const scene={player:makeBattleFighter(player,'player',pImage),enemy:makeBattleFighter(enemy,'enemy',eImage),effect:null,particles:[],particleStart:0,shake:0,speed:0,flash:0};
+    const p=scene.player,e=scene.enemy;
+    const lines=battleStorySentences(judgment?.battleStory);
+    const line=(i,fallback)=>lines[i]||fallback;
+    const set=(caption,label,progress)=>{ $('clashCaption').textContent=caption;$('clashRoundLabel').textContent=label;$('clashProgress').style.width=progress+'%'; };
+    drawBattleScene(scene);
+
+    // Entrance: each actual drawing arrives from its own side, lands, and settles into an idle pose.
+    set(line(0,'2体のモンスターが戦場に現れ、互いの動きを探る。'),'ROUND 01 / ENTRY',5);
+    await tweenBattleScene(scene,{player:{x:.22,alpha:1,y:0,sx:1,sy:1,rot:0},enemy:{x:.78,alpha:1,y:0,sx:1,sy:1,rot:0}},850,null,0);
+    scene.speed=.1;
+    await tweenBattleScene(scene,{player:{y:-.025,sx:1.04,sy:.97},enemy:{y:-.025,sx:1.04,sy:.97}},430,null,0);
+
+    // Opening strike: wind-up, a real forward dash, impact frame, and defender knockback.
+    const firstSide=(Number(player?.stats?.speed||0)>=Number(enemy?.stats?.speed||0))?'player':'enemy';
+    const otherSide=firstSide==='player'?'enemy':'player';
+    const first=scene[firstSide],guard=scene[otherSide],dir=firstSide==='player'?1:-1;
+    set(line(1,`${first.name}が先に動き、間合いを一気に詰める！`),'ROUND 02 / OPENING ATTACK',22);
+    await tweenBattleScene(scene,{[firstSide]:{sx:.82,sy:1.18,glow:.7,y:-.04},[otherSide]:{sx:1.03,sy:.97}},300,{kind:'charge',side:firstSide});
+    scene.speed=1;
+    await tweenBattleScene(scene,{[firstSide]:{x:firstSide==='player'?.49:.51,sx:.72,sy:1.18,rot:dir*.16,glow:1},[otherSide]:{x:otherSide==='player'?.47:.53,sx:.68,sy:1.2,rot:-dir*.18,glow:.7}},360,{kind:'slash',side:firstSide,color:first.color,y:.55},8);
+    battleBurst(scene,(firstSide==='player'?.64:.36),.57,first.color,28);
+    await tweenBattleScene(scene,{[firstSide]:{x:firstSide==='player'?.28:.72,sx:1,sy:1,rot:0,glow:.15},[otherSide]:{x:otherSide==='player'?.12:.88,y:.06,sx:.86,sy:.9,rot:-dir*.35}},440,{kind:'impact',x:otherSide==='player'?.14:.86,y:.57,color:first.color},5);
+    scene.speed=.15;
+
+    // Counter: the second creature gathers itself, cuts back across the arena and forces a reversal.
+    set(line(2,`${guard.name}体勢を立て直し、鋭い反撃を返す！`),'ROUND 03 / COUNTER',40);
+    await tweenBattleScene(scene,{[otherSide]:{sx:.8,sy:1.2,glow:.8,y:-.04,rot:dir*.08},[firstSide]:{x:firstSide==='player'?.28:.72,y:0}},280,{kind:'charge',side:otherSide});
+    await tweenBattleScene(scene,{[otherSide]:{x:otherSide==='player'?.43:.57,sx:1.18,sy:.85,rot:-dir*.12,glow:1},[firstSide]:{x:firstSide==='player'?.38:.62,y:.03,sx:.84,sy:1.12,rot:dir*.18}},390,{kind:'slash',side:otherSide,color:guard.color,y:.53},5);
+    battleBurst(scene,otherSide==='player'?.39:.61,.55,guard.color,24);
+    await tweenBattleScene(scene,{[otherSide]:{x:otherSide==='player'?.28:.72,sx:1,sy:1,rot:0,glow:.1},[firstSide]:{x:firstSide==='player'?.12:.88,y:.06,sx:.86,sy:.9,rot:dir*.35}},420,{kind:'impact',x:firstSide==='player'?.12:.88,y:.54,color:guard.color},5);
+
+    // The signature moves are expressed as two distinct elemental projectiles that collide mid-air.
+    set(line(3,`${p.name}と${e.name}がそれぞれの必殺技を放つ！`),'ROUND 04 / SPECIAL MOVES',59);
+    await tweenBattleScene(scene,{player:{x:.24,sx:.76,sy:1.2,glow:1,y:-.02},enemy:{x:.76,sx:.76,sy:1.2,glow:1,y:-.02}},420,{kind:'charge',side:'player'});
+    await tweenBattleScene(scene,{player:{x:.22,sx:1,sy:1,glow:.4},enemy:{x:.78,sx:1,sy:1,glow:.4}},760,{kind:'dual-special',playerColor:p.color,enemyColor:e.color,playerElement:battleElementLabel(player),enemyElement:battleElementLabel(enemy)},5);
+    battleBurst(scene,.5,.51,'#ffeaa1',48);
+    await tweenBattleScene(scene,{player:{x:.18,y:.02,sx:.9,sy:1.08,rot:-.08,glow:.1},enemy:{x:.82,y:.02,sx:.9,sy:1.08,rot:.08,glow:.1}},480,{kind:'impact',x:.5,y:.52,color:'#fff0a0'},7);
+    scene.speed=.3;
+
+    // Close-range exchange: they cross paths instead of simply walking into each other once.
+    set(line(4,'激しい攻防の中で位置が入れ替わり、互いに追撃を狙う！'),'ROUND 05 / CLOSE COMBAT',76);
+    await tweenBattleScene(scene,{player:{x:.68,y:-.035,sx:1.12,sy:.9,rot:.14},enemy:{x:.32,y:-.035,sx:1.12,sy:.9,rot:-.14}},520,{kind:'slash',side:'player',color:p.color,y:.48},4);
+    battleBurst(scene,.5,.56,'#f6d68c',22);
+    await tweenBattleScene(scene,{player:{x:.22,y:0,sx:1,sy:1,rot:0},enemy:{x:.78,y:0,sx:1,sy:1,rot:0}},470,{kind:'impact',x:.5,y:.55,color:'#f6d68c'},3);
+
+    // Final blow: only the AI-selected winner remains standing. A draw keeps both upright.
+    const winnerSide=result==='win'?'player':result==='loss'?'enemy':null;
+    const loserSide=winnerSide==='player'?'enemy':'player';
+    set(lines.length>5?lines[lines.length-1]:(result==='draw'?'最後の一撃は決まらず、2体は距離を取る。':`${scene[winnerSide].name}が決定的な一撃を放つ！`),'FINAL ROUND / FINISH',91);
+    if(winnerSide){
+      const winner=scene[winnerSide],loser=scene[loserSide];
+      const finishDir=winnerSide==='player'?1:-1;
+      await tweenBattleScene(scene,{[winnerSide]:{sx:.72,sy:1.2,glow:1,y:-.04},[loserSide]:{sx:1,sy:1,glow:.1}},300,{kind:'charge',side:winnerSide});
+      await tweenBattleScene(scene,{[winnerSide]:{x:winnerSide==='player'?.49:.51,sx:.78,sy:1.16,rot:finishDir*.12,glow:1},[loserSide]:{x:loserSide==='player'?.54:.46,y:-.02,sx:.72,sy:1.08,rot:-finishDir*.18}},430,{kind:'element-shot',side:winnerSide,element:battleElementLabel(winner.monster),color:winner.color,fromX:winnerSide==='player'?.22:.78,toX:loserSide==='player'?.16:.84,fromY:.53,toY:.56,dir:finishDir},8);
+      battleBurst(scene,loserSide==='player'?.12:.88,.56,winner.color,42);
+      await tweenBattleScene(scene,{[winnerSide]:{x:winnerSide==='player'?.28:.72,y:0,sx:1,sy:1,rot:0,glow:.35},[loserSide]:{x:loserSide==='player'?.07:.93,y:.2,sx:.72,sy:.78,rot:finishDir*.95,glow:0,alpha:.72}},720,{kind:'impact',x:loserSide==='player'?.12:.88,y:.58,color:winner.color},9);
+      await tweenBattleScene(scene,{[winnerSide]:{y:-.015,glow:.18},[loserSide]:{y:.24,sx:.68,sy:.72,rot:finishDir*1.12,alpha:.5}},620,null,0);
+    } else {
+      await tweenBattleScene(scene,{player:{x:.39,sx:1.08,sy:.92,rot:-.06},enemy:{x:.61,sx:1.08,sy:.92,rot:.06}},420,{kind:'clash',color:'#fff0a0',x:.5,y:.54},5);
+      battleBurst(scene,.5,.53,'#fff0a0',34);
+      await tweenBattleScene(scene,{player:{x:.23,y:0,sx:1,sy:1,rot:0,glow:.1},enemy:{x:.77,y:0,sx:1,sy:1,rot:0,glow:.1}},520,{kind:'impact',x:.5,y:.54,color:'#fff0a0'},4);
+    }
+
+    scene.speed=0;
+    set(result==='draw'?'勝負は引き分け。2体はまだ戦える状態で立っている。':`${scene[winnerSide].name}が勝利。相手は倒れ、戦場に静けさが戻る。`,'MATCH DECIDED',100);
+    await tweenBattleScene(scene,{player:{glow:result==='win'?.42:0},enemy:{glow:result==='loss'?.42:0}},700,null,0);
+    await sleep(500);
+    // Keep a final still frame, then return to the separate result page.
+    drawBattleScene(scene);
   }
 
   async function startBattle() {
@@ -1776,12 +2069,14 @@ body.draw-mode .draw-workspace .section-head{display:none}
     $('startBattleBtn').disabled=true;$('startBattleBtn').textContent='AI JUDGING…';$('backToEnemySelect').disabled=true;
     $('battleStatus').textContent=`${player.name} VS ${enemy.name}。AIが試合内容を組み立てているよ…`;
     $('resultStatus').textContent='戦闘終了。結果を集計中…';
-    $('cinemaBox').hidden=true;$('replayMovie').hidden=true;$('clashStage').hidden=true;
+    $('cinemaBox').hidden=true;$('replayMovie').hidden=true;$('clashStage').hidden=true;$('clashStage').classList.remove('canvas-cinematic');$('clashField').classList.remove('canvas-battle-mode');
     updateBattleUI();showPage('battle');
     try {
       try { battleJudgment=await judgeMatchWithAI(); }
       catch(error){console.warn('AI審判を利用できなかったため簡易判定に切り替えます',error);battleJudgment=fallbackMatchJudgment();battleJudgment.error=error.message||String(error);}
       const result=battleJudgment.winner==='player'?'win':battleJudgment.winner==='enemy'?'loss':'draw';
+      $('startBattleBtn').textContent='BATTLE IN PROGRESS…';
+      $('battleStatus').textContent=`${player.name} VS ${enemy.name}。戦闘開始！`;
       matchTurn=battleJudgment.turns;
       const pWins=result==='win',eWins=result==='loss';
       battle.playerHp=pWins?Math.round(battle.playerMaxHp*.28):result==='draw'?Math.round(battle.playerMaxHp*.12):0;
@@ -1968,7 +2263,14 @@ body.draw-mode .draw-workspace .section-head{display:none}
     player.lastGrade=evaluation.grade;player.lastGradeScore=evaluation.score;player.lastBattleResult=result;
     records.history.unshift({date:new Date().toLocaleString('ja-JP'),result,player:player.name,enemy:enemy.name,grade:evaluation.grade,gradeScore:evaluation.score});records.history=records.history.slice(0,20);
     const stage=$('postMatchFighters');
-    renderPostMatchFighters();stage.hidden=false;stage.classList.remove('show');void stage.offsetWidth;stage.classList.add('show');
+    try { renderPostMatchFighters(); }
+    catch (renderError) {
+      console.warn('結果画面の詳細表示を省略しました',renderError);
+      $('playerBattleName').textContent=player?.name||'YOUR MONSTER';
+      $('enemyBattleName').textContent=enemy?.name||'ENEMY';
+      $('playerBattleArt').textContent='👾';$('enemyBattleArt').textContent=enemy?.emoji||'👾';
+    }
+    stage.hidden=false;stage.classList.remove('show');void stage.offsetWidth;stage.classList.add('show');
     $('cinemaBox').hidden=true;$('replayMovie').hidden=true;$('clashStage').hidden=true;
     $('startBattleBtn').disabled=false;$('startBattleBtn').textContent='もう一度この相手とバトル';$('backToEnemySelect').disabled=false;
     $('backToEnemySelectFromResult').disabled=false;
@@ -1979,6 +2281,14 @@ body.draw-mode .draw-workspace .section-head{display:none}
     await sleep(260);
     const banner=$('resultBanner');banner.textContent=result==='win'?'🏆 PLAYER VICTORY':result==='loss'?'ENEMY VICTORY':'DRAW';banner.className='result-banner show '+(result==='loss'?'lose':result)+' outcome-reveal';
     await generateBattleReport(result,winner,evaluation,recap);
+  }
+
+  function safeMonsterDescription(monster) {
+    try { return getExpandedMonsterDescription(monster); }
+    catch (error) {
+      console.warn('モンスター説明の生成を省略しました', error);
+      return String(monster?.description || '詳しい説明はまだ登録されていません。');
+    }
   }
 
   function renderPostMatchFighters() {
@@ -2001,7 +2311,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
     $('playerBattleName').textContent = player?.name || 'YOUR MONSTER';
     $('enemyBattleName').textContent = enemy?.name || 'ENEMY';
     $('enemyBattleType').textContent = [enemy?.title||enemy?.epithet, enemy?.element].filter(Boolean).join(' / ') || 'CHALLENGER';
-    for(const [id,monster,tag] of [['playerBattleDescription',player,'PLAYER 1'],['enemyBattleDescription',enemy,'PLAYER 2 / CPU']]){let line=$(id);if(!line){line=document.createElement('p');line.id=id;line.className='fighter-detail';const card=$(id.startsWith('player')?'playerBattleName':'enemyBattleName')?.parentElement;if(card)card.appendChild(line);}if(line)line.textContent=`${tag} ／ ${monster?.species||'未知種'}・${monster?.element||'無属性'}\n${getExpandedMonsterDescription(monster)}\n必殺技：${monster?.specialName||monster?.special||'未設定'}`;}
+    for(const [id,monster,tag] of [['playerBattleDescription',player,'PLAYER 1'],['enemyBattleDescription',enemy,'PLAYER 2 / CPU']]){let line=$(id);if(!line){line=document.createElement('p');line.id=id;line.className='fighter-detail';const card=$(id.startsWith('player')?'playerBattleName':'enemyBattleName')?.parentElement;if(card)card.appendChild(line);}if(line)line.textContent=`${tag} ／ ${monster?.species||'未知種'}・${monster?.element||'無属性'}\n${safeMonsterDescription(monster)}\n必殺技：${monster?.specialName||monster?.special||'未設定'}`;}
   }
 
   async function generateBattleReport(result,winner,evaluation,recap){
