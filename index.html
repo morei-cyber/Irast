@@ -551,10 +551,60 @@ body.draw-mode .draw-workspace .section-head{display:none}
 @keyframes clash-dust{0%{opacity:0;transform:translateX(-50%) scale(.35)}45%{opacity:.8;transform:translateX(-50%) scale(1.3)}100%{opacity:0;transform:translateX(-50%) scale(1.8)}}
 @media(max-width:620px){.clash-stage{padding:8px}.clash-field{height:260px;min-height:260px}.clash-fighter{width:39%;height:78%;bottom:20px}.clash-player{left:0}.clash-enemy{right:0}.clash-monster{height:calc(100% - 25px)}.clash-nameplate{font-size:9px;padding:3px 5px}.clash-caption{min-height:52px;font-size:12px}.clash-dust{bottom:14%}}
 @media(prefers-reduced-motion:reduce){.clash-sunburst{animation:none}.clash-stage [class*="clash-"]{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+
+/* Impact animation pass: animate the actual uploaded monster artwork, not only its container. */
+.clash-stage.phase-entrance .clash-player .clash-monster{animation:clash-idle 0.8s ease-in-out infinite alternate}
+.clash-stage.phase-entrance .clash-enemy .clash-monster{animation:clash-idle 0.8s ease-in-out infinite alternate-reverse}
+.clash-stage.phase-approach .clash-player .clash-monster{animation:clash-body-charge-left .72s cubic-bezier(.16,.82,.2,1) both}
+.clash-stage.phase-approach .clash-enemy .clash-monster{animation:clash-body-charge-right .72s cubic-bezier(.16,.82,.2,1) both}
+.clash-stage.phase-impact .clash-player .clash-monster{animation:clash-body-impact-left .48s ease-out both}
+.clash-stage.phase-impact .clash-enemy .clash-monster{animation:clash-body-impact-right .48s ease-out both}
+.clash-stage.phase-player-hit .clash-player .clash-monster{animation:clash-body-attack-left .55s cubic-bezier(.15,.8,.2,1) both}
+.clash-stage.phase-player-hit .clash-enemy .clash-monster{animation:clash-body-recoil-right .58s ease-out both}
+.clash-stage.phase-enemy-hit .clash-enemy .clash-monster{animation:clash-body-attack-right .55s cubic-bezier(.15,.8,.2,1) both}
+.clash-stage.phase-enemy-hit .clash-player .clash-monster{animation:clash-body-recoil-left .58s ease-out both}
+.clash-stage.phase-special-clash .clash-player .clash-monster{animation:clash-body-special-left .8s cubic-bezier(.15,.8,.2,1) both}
+.clash-stage.phase-special-clash .clash-enemy .clash-monster{animation:clash-body-special-right .8s cubic-bezier(.15,.8,.2,1) both}
+.clash-stage.phase-finish-player .clash-player .clash-monster{animation:clash-body-finish-left .95s cubic-bezier(.12,.75,.15,1) both}
+.clash-stage.phase-finish-enemy .clash-enemy .clash-monster{animation:clash-body-finish-right .95s cubic-bezier(.12,.75,.15,1) both}
+.clash-stage.phase-finish-player .clash-enemy .clash-monster{animation:clash-body-knockout-right .95s ease-out both}
+.clash-stage.phase-finish-enemy .clash-player .clash-monster{animation:clash-body-knockout-left .95s ease-out both}
+.clash-stage.phase-impact .clash-field:after,.clash-stage.phase-special-clash .clash-field:after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;background:rgba(255,255,238,.78);animation:clash-flash .24s ease-out both}
+@keyframes clash-body-charge-left{0%{transform:translateX(0) scale(1,1)}35%{transform:translateX(-8%) scale(.86,1.12)}100%{transform:translateX(13%) scale(1.1,.94)}}
+@keyframes clash-body-charge-right{0%{transform:translateX(0) scale(1,1)}35%{transform:translateX(8%) scale(.86,1.12)}100%{transform:translateX(-13%) scale(1.1,.94)}}
+@keyframes clash-body-impact-left{0%{transform:translateX(13%) scale(1.1,.94)}35%{transform:translateX(-12%) scale(.78,1.18) rotate(-7deg)}65%{transform:translateX(8%) scale(1.12,.88) rotate(4deg)}100%{transform:translateX(0) scale(1,1)}}
+@keyframes clash-body-impact-right{0%{transform:translateX(-13%) scale(1.1,.94)}35%{transform:translateX(12%) scale(.78,1.18) rotate(7deg)}65%{transform:translateX(-8%) scale(1.12,.88) rotate(-4deg)}100%{transform:translateX(0) scale(1,1)}}
+@keyframes clash-body-attack-left{0%{transform:translateX(0) rotate(0)}45%{transform:translateX(18%) rotate(-9deg) scale(1.15,.9)}100%{transform:translateX(7%) rotate(2deg) scale(1.03,1)}}
+@keyframes clash-body-attack-right{0%{transform:translateX(0) rotate(0)}45%{transform:translateX(-18%) rotate(9deg) scale(1.15,.9)}100%{transform:translateX(-7%) rotate(-2deg) scale(1.03,1)}}
+@keyframes clash-body-recoil-right{0%{transform:translateX(0)}40%{transform:translateX(22%) rotate(15deg) scale(.88,.96)}100%{transform:translateX(4%) rotate(0) scale(1,1)}}
+@keyframes clash-body-recoil-left{0%{transform:translateX(0)}40%{transform:translateX(-22%) rotate(-15deg) scale(.88,.96)}100%{transform:translateX(-4%) rotate(0) scale(1,1)}}
+@keyframes clash-body-special-left{0%{transform:scale(1)}30%{transform:scale(.78,1.2) rotate(-5deg)}68%{transform:translateX(20%) scale(1.2,.88) rotate(8deg)}100%{transform:translateX(5%) scale(1.04,1)}}
+@keyframes clash-body-special-right{0%{transform:scale(1)}30%{transform:scale(.78,1.2) rotate(5deg)}68%{transform:translateX(-20%) scale(1.2,.88) rotate(-8deg)}100%{transform:translateX(-5%) scale(1.04,1)}}
+@keyframes clash-body-finish-left{0%{transform:scale(1)}35%{transform:translateX(24%) scale(1.22,.84) rotate(-9deg)}100%{transform:translateX(12%) scale(1.08,1)}}
+@keyframes clash-body-finish-right{0%{transform:scale(1)}35%{transform:translateX(-24%) scale(1.22,.84) rotate(9deg)}100%{transform:translateX(-12%) scale(1.08,1)}}
+@keyframes clash-body-knockout-right{0%{transform:scale(1)}38%{transform:translate(26%,-10%) rotate(24deg) scale(.8)}100%{transform:translate(34%,8%) rotate(38deg) scale(.72)}}
+@keyframes clash-body-knockout-left{0%{transform:scale(1)}38%{transform:translate(-26%,-10%) rotate(-24deg) scale(.8)}100%{transform:translate(-34%,8%) rotate(-38deg) scale(.72)}}
+@keyframes clash-flash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+
 /* Longer monster profiles are deliberately readable rather than clipped. */
 #monsterDescription{white-space:pre-line;line-height:1.9;overflow-wrap:anywhere}
 .fighter-detail{line-height:1.85!important;overflow-wrap:anywhere}
 
+
+/* Battle and result are separate full-page phases. */
+#battlePage.active{animation:battlePageEnter .48s cubic-bezier(.18,.72,.22,1) both}
+#resultPage.active{animation:resultPageEnter .68s cubic-bezier(.16,.78,.2,1) both}
+#battlePage .live-battle-arena{min-height:calc(100svh - 220px);display:flex;flex-direction:column;justify-content:center;gap:10px}
+#battlePage .clash-stage{width:100%;max-width:1000px;margin:12px auto 4px}
+#battlePage .clash-field{height:clamp(320px,48vw,500px);min-height:320px}
+#battlePage .clash-fighter{width:37%;height:83%}
+#battlePage .clash-player{left:2%}#battlePage .clash-enemy{right:2%}
+#resultPage .result-arena{margin-bottom:20px}
+#resultPage .result-heading{border-color:#e5c989;background:linear-gradient(110deg,#fff0ce,#fffaf0)}
+#resultPage .post-match-fighters{margin-top:14px}
+@keyframes battlePageEnter{from{opacity:0;transform:scale(.985) translateY(12px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes resultPageEnter{0%{opacity:0;transform:translateY(24px) scale(.985);filter:blur(4px)}65%{opacity:1;transform:translateY(-3px) scale(1.005);filter:none}100%{opacity:1;transform:none}}
+@media(max-width:620px){#battlePage .live-battle-arena{min-height:calc(100svh - 170px)}#battlePage .clash-field{height:clamp(300px,52svh,430px);min-height:300px}#battlePage .clash-fighter{width:41%;height:80%}}
 </style>
 
 </head>
@@ -729,66 +779,46 @@ body.draw-mode .draw-workspace .section-head{display:none}
 <button class="action-btn primary big-btn" disabled id="useSavedMonsterBtn" type="button">図鑑のモンスターで挑戦する</button>
 </div>
 </section>
-<section class="page-view standalone-page" hidden="" id="battlePage">
+<section class="page-view standalone-page battle-only-page" hidden="" id="battlePage">
 <div class="page-toolbar"><button class="minor-btn" disabled="" id="backToEnemySelect">← 相手を変更</button><button class="minor-btn" id="backHomeFromBattle">⌂ ホーム</button></div>
-<header class="standalone-heading battle-heading"><span class="eyebrow">AI JUDGED BATTLE</span><h2 id="matchTitle">AI MONSTER BATTLE</h2><p>モンスターたちの戦いを、ゆっくり観戦しよう。</p></header>
-<div class="arena battle-arena result-arena">
+<header class="standalone-heading battle-heading"><span class="eyebrow">LIVE BATTLE PHASE</span><h2 id="matchTitle">MONSTER ARENA</h2><p>ここは戦闘専用画面。決着がつくまで、試合後の評価や結果は表示されないよ。</p></header>
+<div class="arena battle-arena live-battle-arena">
   <div class="turn-label" id="turnLabel">BATTLE READY</div>
   <div class="battle-status" id="battleStatus">まもなく試合が始まるよ。</div>
-
-  <!-- A clean, borderless video-only scene. It disappears as soon as playback ends. -->
   <div class="cinema-box result-movie-box" id="cinemaBox" hidden>
-    <div class="result-video-stage" id="cinemaScreen">
-      
-      <button class="movie-fallback" id="replayMovie" type="button" hidden>タップして動画を再生</button>
-    </div>
+    <div class="result-video-stage" id="cinemaScreen"><button class="movie-fallback" id="replayMovie" type="button" hidden>タップして動画を再生</button></div>
   </div>
-
-  <!-- Live clash scene: both drawn monsters visibly rush in and collide before the result is revealed. -->
   <div class="clash-stage" id="clashStage" hidden aria-label="モンスター同士のバトル">
     <div class="clash-heading"><span>MONSTER CLASH</span><b id="clashRoundLabel">BATTLE START</b></div>
     <div class="clash-field" id="clashField">
-      <div class="clash-sunburst"></div>
-      <div class="clash-speedlines"></div>
-      <div class="clash-fighter clash-player" id="clashPlayer">
-        <div class="clash-shadow"></div>
-        <div class="clash-monster" id="clashPlayerArt">👾</div>
-        <div class="clash-nameplate" id="clashPlayerName">PLAYER</div>
-      </div>
+      <div class="clash-sunburst"></div><div class="clash-speedlines"></div>
+      <div class="clash-fighter clash-player" id="clashPlayer"><div class="clash-shadow"></div><div class="clash-monster" id="clashPlayerArt">👾</div><div class="clash-nameplate" id="clashPlayerName">PLAYER</div></div>
       <div class="clash-vs" id="clashVs">VS</div>
-      <div class="clash-fighter clash-enemy" id="clashEnemy">
-        <div class="clash-shadow"></div>
-        <div class="clash-monster" id="clashEnemyArt">👾</div>
-        <div class="clash-nameplate" id="clashEnemyName">ENEMY</div>
-      </div>
-      <div class="clash-impact" id="clashImpact" aria-hidden="true"><span>CLASH!</span></div>
-      <div class="clash-dust" aria-hidden="true"></div>
+      <div class="clash-fighter clash-enemy" id="clashEnemy"><div class="clash-shadow"></div><div class="clash-monster" id="clashEnemyArt">👾</div><div class="clash-nameplate" id="clashEnemyName">ENEMY</div></div>
+      <div class="clash-impact" id="clashImpact" aria-hidden="true"><span>CLASH!</span></div><div class="clash-dust" aria-hidden="true"></div>
     </div>
     <div class="clash-caption" id="clashCaption" aria-live="polite">2体のモンスターが向かい合う…</div>
     <div class="clash-progress"><i id="clashProgress"></i></div>
   </div>
-
-  <!-- This face-off stage appears after the clash sequence and result reveal. -->
+</div>
+</section>
+<section class="page-view standalone-page result-only-page" hidden="" id="resultPage">
+<div class="page-toolbar"><button class="minor-btn" id="backToEnemySelectFromResult">← 相手を選び直す</button><button class="minor-btn" id="backHomeFromResult">⌂ ホーム</button></div>
+<header class="standalone-heading result-heading"><span class="eyebrow">BATTLE COMPLETE</span><h2>試合結果</h2><p>戦闘が終わったあとにだけ表示される、今回の勝敗とモンスター評価。</p></header>
+<div class="arena battle-arena result-arena">
+  <div class="turn-label">FINAL RESULT</div>
+  <div class="battle-status" id="resultStatus" aria-live="polite">結果を集計中…</div>
   <div class="fighters post-match-fighters" id="postMatchFighters" hidden>
-    <div class="fighter player-post-fighter">
-      <div class="fighter-art" id="playerBattleArt">❔</div>
-      <h3 id="playerBattleName">YOUR MONSTER</h3>
-      <small>きみのモンスター</small>
-    </div>
+    <div class="fighter player-post-fighter"><div class="fighter-art" id="playerBattleArt">❔</div><h3 id="playerBattleName">YOUR MONSTER</h3><small>きみのモンスター</small></div>
     <div class="versus post-match-versus">VS</div>
-    <div class="fighter enemy-post-fighter">
-      <div class="fighter-art" id="enemyBattleArt">👾</div>
-      <h3 id="enemyBattleName">ENEMY</h3>
-      <small id="enemyBattleType">CHALLENGER</small>
-    </div>
+    <div class="fighter enemy-post-fighter"><div class="fighter-art" id="enemyBattleArt">👾</div><h3 id="enemyBattleName">ENEMY</h3><small id="enemyBattleType">CHALLENGER</small></div>
   </div>
-
   <div class="result-banner" id="resultBanner" aria-live="polite"></div>
   <button class="action-btn gold big-btn" disabled id="startBattleBtn">もう一度この相手とバトル</button>
 </div>
 <section class="section match-report-section">
-  <div class="section-head"><div><h2>🏅 試合後の評価・ふりかえり</h2><p>勝負の結果と、描いたモンスターの実力を文章でまとめるよ。</p></div><span class="step">RESULT</span></div>
-  <div class="panel"><div class="report" id="matchReport"><div class="label">🏅 MATCH REPORT</div><h3>次の試合を待っている…</h3><p>試合が終わると評価と振り返りが表示されるよ。</p></div></div>
+  <div class="section-head"><div><h2>🏅 試合後の評価・ふりかえり</h2><p>勝負の流れ、能力、今回の戦い方をまとめるよ。</p></div><span class="step">RESULT</span></div>
+  <div class="panel"><div class="report" id="matchReport"><div class="label">🏅 MATCH REPORT</div><h3>試合が終わると、ここに記録が表示されるよ。</h3><p>戦闘画面から切り替わったあとに確認できるよ。</p></div></div>
 </section>
 </section>
 </div>
@@ -1632,7 +1662,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
 
   function showPage(page) {
     document.body.classList.toggle('draw-mode', page === 'draw');
-    const pages = {home:$('homePage'),draw:$('drawPage'),settings:$('settingsPage'),records:$('recordsPage'),team:$('teamPage'),tournament:$('tournamentPage'),code:$('codePage'),book:$('monsterBookPage'),select:$('enemySelectPage'),battle:$('battlePage')};
+    const pages = {home:$('homePage'),draw:$('drawPage'),settings:$('settingsPage'),records:$('recordsPage'),team:$('teamPage'),tournament:$('tournamentPage'),code:$('codePage'),book:$('monsterBookPage'),select:$('enemySelectPage'),battle:$('battlePage'),result:$('resultPage')};
     Object.entries(pages).forEach(([key,node]) => {
       if (!node) return;
       node.classList.toggle('active', key === page);
@@ -1652,6 +1682,8 @@ body.draw-mode .draw-workspace .section-head{display:none}
   $('backHomeFromSelect').addEventListener('click', () => showPage('home'));
   $('backHomeFromBattle').addEventListener('click', () => { if (!battleActive && !cinemaPlaying) showPage('home'); });
   $('backToEnemySelect').addEventListener('click', () => { if (!battleActive && !cinemaPlaying) showPage('select'); });
+  $('backHomeFromResult').addEventListener('click', () => { if (!battleActive && !cinemaPlaying) showPage('home'); });
+  $('backToEnemySelectFromResult').addEventListener('click', () => { if (!battleActive && !cinemaPlaying) showPage('select'); });
   $('watchBattleBtn').addEventListener('click', () => {
     if (!selectedEnemyTemplate) return;
     localBattleMode=false; localBattleStep=0; localDuelProfiles=[]; localDuelMatchReady=false; lastBattleWasLocalDuel=false;
@@ -1738,11 +1770,12 @@ body.draw-mode .draw-workspace .section-head{display:none}
     if(localDuelMatchReady && localDuelEnemy){enemy=localDuelEnemy;localDuelMatchReady=false;localDuelEnemy=null;lastBattleWasLocalDuel=true;lastBattleOpponent=enemy;}else if(lastBattleWasLocalDuel && lastBattleOpponent){enemy=lastBattleOpponent;}else{enemy=chooseEnemy();lastBattleOpponent=enemy;lastBattleWasLocalDuel=false;}
     battle = {playerHp:player.stats.hp,playerMaxHp:player.stats.hp,enemyHp:enemy.stats.hp,enemyMaxHp:enemy.stats.hp,playerEnergy:0,enemyEnergy:0,playerGuard:false,enemyGuard:false,metrics:{playerDamage:0,enemyDamage:0,playerCrits:0,enemyCrits:0,playerSpecials:0,enemySpecials:0,playerDodges:0,enemyDodges:0,guards:0,charges:0}};
     battleActive=true;battleOver=false;matchTurn=0;battleJudgment=null;
-    $('matchReport').innerHTML='<div class="label">AI MATCH JUDGMENT</div><h3>2体のモンスターを比較中…</h3><p>姿・特徴・能力・相性を見て、勝敗を決めているよ。</p>';
+    $('matchReport').innerHTML='<div class="label">BATTLE RECORD</div><h3>戦闘が終了すると記録が表示されるよ。</h3><p>まずは専用の戦闘画面で試合を観戦しよう。</p>';
     $('resultBanner').className='result-banner';$('resultBanner').textContent='';
     $('postMatchFighters').hidden=true;$('postMatchFighters').classList.remove('show');
     $('startBattleBtn').disabled=true;$('startBattleBtn').textContent='AI JUDGING…';$('backToEnemySelect').disabled=true;
-    $('battleStatus').textContent=`${player.name} VS ${enemy.name}。AIが相性を判定中…`;
+    $('battleStatus').textContent=`${player.name} VS ${enemy.name}。AIが試合内容を組み立てているよ…`;
+    $('resultStatus').textContent='戦闘終了。結果を集計中…';
     $('cinemaBox').hidden=true;$('replayMovie').hidden=true;$('clashStage').hidden=true;
     updateBattleUI();showPage('battle');
     try {
@@ -1761,7 +1794,10 @@ body.draw-mode .draw-workspace .section-head{display:none}
     } catch(error) {
       console.error('AIバトル中のエラー',error);battleActive=false;battleOver=true;
       $('clashStage').hidden=true; $('battleStatus').textContent=`バトルを止めました：${error.message||error}`;
+      $('resultStatus').textContent=`試合を完了できなかったよ：${error.message||error}`;
+      $('matchReport').innerHTML='<div class="label">BATTLE ERROR</div><h3>試合を完了できませんでした。</h3><p>通信状態やAPIキーを確認して、もう一度試してね。</p>';
       $('startBattleBtn').disabled=false;$('startBattleBtn').textContent='もう一度判定する';$('backToEnemySelect').disabled=false;
+      $('backToEnemySelectFromResult').disabled=false;showPage('result');
     }
   }
   $('startBattleBtn').addEventListener('click', startBattle);
@@ -1935,9 +1971,12 @@ body.draw-mode .draw-workspace .section-head{display:none}
     renderPostMatchFighters();stage.hidden=false;stage.classList.remove('show');void stage.offsetWidth;stage.classList.add('show');
     $('cinemaBox').hidden=true;$('replayMovie').hidden=true;$('clashStage').hidden=true;
     $('startBattleBtn').disabled=false;$('startBattleBtn').textContent='もう一度この相手とバトル';$('backToEnemySelect').disabled=false;
-    $('battleStatus').textContent=result==='win'?`${player.name} の勝利！`:result==='loss'?`${enemy.name} の勝利！`:'引き分け！';
+    $('backToEnemySelectFromResult').disabled=false;
+    const resultText=result==='win'?`${player.name} の勝利！`:result==='loss'?`${enemy.name} の勝利！`:'引き分け！';
+    $('battleStatus').textContent=resultText;$('resultStatus').textContent=resultText;
     renderMonsterBook();renderMonsterDetail(player);saveState();renderRecords();
-    await sleep(240);
+    showPage('result');
+    await sleep(260);
     const banner=$('resultBanner');banner.textContent=result==='win'?'🏆 PLAYER VICTORY':result==='loss'?'ENEMY VICTORY':'DRAW';banner.className='result-banner show '+(result==='loss'?'lose':result)+' outcome-reveal';
     await generateBattleReport(result,winner,evaluation,recap);
   }
@@ -1962,7 +2001,7 @@ body.draw-mode .draw-workspace .section-head{display:none}
     $('playerBattleName').textContent = player?.name || 'YOUR MONSTER';
     $('enemyBattleName').textContent = enemy?.name || 'ENEMY';
     $('enemyBattleType').textContent = [enemy?.title||enemy?.epithet, enemy?.element].filter(Boolean).join(' / ') || 'CHALLENGER';
-    for(const [id,monster,tag] of [['playerBattleDescription',player,'PLAYER 1'],['enemyBattleDescription',enemy,'PLAYER 2 / CPU']]){let line=$(id);if(!line){line=document.createElement('p');line.id=id;line.className='fighter-detail';const card=$(id.startsWith('player')?'playerBattleName':'enemyBattleName')?.parentElement;if(card)card.appendChild(line);}if(line)line.textContent=`${tag} ／ ${monster?.species||'未知種'}・${monster?.element||'無属性'}\n${monster?.getExpandedMonsterDescription(monster)}\n必殺技：${monster?.specialName||monster?.special||'未設定'}`;}
+    for(const [id,monster,tag] of [['playerBattleDescription',player,'PLAYER 1'],['enemyBattleDescription',enemy,'PLAYER 2 / CPU']]){let line=$(id);if(!line){line=document.createElement('p');line.id=id;line.className='fighter-detail';const card=$(id.startsWith('player')?'playerBattleName':'enemyBattleName')?.parentElement;if(card)card.appendChild(line);}if(line)line.textContent=`${tag} ／ ${monster?.species||'未知種'}・${monster?.element||'無属性'}\n${getExpandedMonsterDescription(monster)}\n必殺技：${monster?.specialName||monster?.special||'未設定'}`;}
   }
 
   async function generateBattleReport(result,winner,evaluation,recap){
